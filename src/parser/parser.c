@@ -33,6 +33,8 @@ static Token *lex_all(const Source *src, int *len) {
     return toks;
 }
 
+// Reading tokens
+
 // At or past the end, returns the EOF token instead of reading out of bounds.
 static Token peek_at(const Parser *p, int k) {
     if (p->pos + k >= p->len) return p->toks[p->len - 1];
@@ -62,4 +64,24 @@ static bool match(Parser *p, TokenType kind) {
     if (!check(p, kind)) return false;
     advance(p);
     return true;
+}
+
+// Syntax errors
+
+// Fails with "expected <kind> <context>", e.g. "expected ';' after declaration". Points just after
+// the previous token: a missing ';' belongs at the end of its line, not at the next line's first token.
+static Token expect(Parser *p, TokenType kind, const char *context) {
+    Token tok = peek(p);
+    if (match(p, kind)) return tok;
+
+    Token at = p->pos > 0 ? p->toks[p->pos - 1] : tok;
+    int col = p->pos > 0 ? at.col + at.len : at.col;
+    error_at(p->src, at.line, col, "expected %s %s", token_desc(kind), context);
+}
+
+// Fails with "expected <what>, found <current token>", e.g. "expected expression, found '}'".
+_Noreturn static void error_expected(const Parser *p, const char *what) {
+    Token tok = peek(p);
+    if (tok.kind == TOK_EOF) error_at(p->src, tok.line, tok.col, "expected %s, found end of file", what);
+    error_at(p->src, tok.line, tok.col, "expected %s, found '%.*s'", what, tok.len, tok.start);
 }

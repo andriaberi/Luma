@@ -4,12 +4,6 @@
 
 #include "source/diag.h"
 
-void *ast_new(size_t size) {
-    void *node = calloc(1, size);
-    if (!node) out_of_memory();
-    return node;
-}
-
 void list_push(List *list, void *item) {
     if (list->len == list->cap) {
         list->cap = list->cap ? list->cap * 2 : 8;
@@ -17,6 +11,12 @@ void list_push(List *list, void *item) {
         if (!list->items) out_of_memory();
     }
     list->items[list->len++] = item;
+}
+
+void *ast_new(size_t size) {
+    void *node = calloc(1, size);
+    if (!node) out_of_memory();
+    return node;
 }
 
 Token *ast_token(Token tok) {

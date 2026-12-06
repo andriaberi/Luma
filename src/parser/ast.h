@@ -11,12 +11,12 @@ typedef struct {
     int len, cap;
 } List;
 
+void list_push(List *list, void *item);
+
 // Zeroed memory for one node, so fields a parse function doesn't set are NULL, 0 or an empty List.
 // Nodes are never freed: the compiler exits after one file.
 void *ast_new(size_t size);
 #define NEW(T) ((T *) ast_new(sizeof(T)))
-
-void list_push(List *list, void *item);
 
 // A heap copy of tok, for Lists of names (imports, exports).
 Token *ast_token(Token tok);

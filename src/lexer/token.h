@@ -86,4 +86,7 @@ typedef struct {
 
 const char *token_name(TokenType type);
 
+// How a token type reads in error messages: "';'", "'fn'", "identifier", "end of file".
+const char *token_desc(TokenType type);
+
 #endif
