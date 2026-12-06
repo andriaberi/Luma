@@ -2,7 +2,9 @@
 #include <stdlib.h>
 
 #include "lexer/lexer.h"
+#include "parser/ast.h"
 #include "source/diag.h"
+#include "todo.h"
 
 // The whole file is lexed up front, so lookahead of any distance is just toks[pos + k].
 typedef struct {
@@ -84,4 +86,58 @@ _Noreturn static void error_expected(const Parser *p, const char *what) {
     Token tok = peek(p);
     if (tok.kind == TOK_EOF) error_at(p->src, tok.line, tok.col, "expected %s, found end of file", what);
     error_at(p->src, tok.line, tok.col, "expected %s, found '%.*s'", what, tok.len, tok.start);
+}
+
+// Types
+
+static TypeSpec *make_type(TypeSpecKind kind, Token tok) {
+    TypeSpec *type = NEW(TypeSpec);
+    type->kind = kind;
+    type->tok = tok;
+    return type;
+}
+
+static TypeSpec *parse_base_type(Parser *p) {
+    Token tok = peek(p);
+    TypeSpec *type;
+
+    switch (tok.kind) {
+        case TOK_INT:  type = make_type(TYPE_INT, tok); break;
+        case TOK_CHAR: type = make_type(TYPE_CHAR, tok); break;
+        case TOK_BOOL: type = make_type(TYPE_BOOL, tok); break;
+        case TOK_IDENT:
+            type = make_type(TYPE_NAMED, tok);
+            type->name = tok;
+            break;
+        default:
+            error_expected(p, "type");
+    }
+    advance(p);
+
+    if (type->kind == TYPE_NAMED && match(p, TOK_DOT)) {
+        type->module = type->name;
+        type->name = expect(p, TOK_IDENT, "after '.'");
+    }
+    return type;
+}
+
+// Prefixes nest left to right: in []@Node the slice is outermost, so each prefix wraps the type after it.
+static TypeSpec *parse_type(Parser *p) {
+    Token tok = peek(p);
+
+    if (match(p, TOK_AT)) {
+        TypeSpec *type = make_type(TYPE_POINTER, tok);
+        type->elem = parse_type(p);
+        return type;
+    }
+
+    if (match(p, TOK_LBRACKET)) {
+        TypeSpec *type = make_type(check(p, TOK_INTEGER) ? TYPE_ARRAY : TYPE_SLICE, tok);
+        if (type->kind == TYPE_ARRAY) type->size = advance(p);
+        expect(p, TOK_RBRACKET, "in array type");
+        type->elem = parse_type(p);
+        return type;
+    }
+
+    return parse_base_type(p);
 }
