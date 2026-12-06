@@ -8,4 +8,7 @@
 _Noreturn void error_at(const Source *src, int line, int col, const char *fmt, ...)
     __attribute__((format(printf, 4, 5)));
 
+// Prints "luma: out of memory" and exits 1.
+_Noreturn void out_of_memory(void);
+
 #endif

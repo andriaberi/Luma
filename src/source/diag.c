@@ -31,3 +31,8 @@ void error_at(const Source *src, int line, int col, const char *fmt, ...) {
 
     exit(1);
 }
+
+void out_of_memory(void) {
+    fprintf(stderr, "luma: out of memory\n");
+    exit(1);
+}
