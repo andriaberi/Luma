@@ -3,59 +3,63 @@
 
 #include "lexer/lexer.h"
 #include "source/diag.h"
-#include "todo.h"
 
 // The whole file is lexed up front, so lookahead of any distance is just toks[pos + k].
 typedef struct {
     const Source *src;
     Token *toks;
-    int count;
+    int len;
     int pos;
 } Parser;
 
 // Up to and including TOK_EOF.
-static Token *lex_all(const Source *src, int *count) {
+static Token *lex_all(const Source *src, int *len) {
     Lexer lex = lexer_init(src);
     Token *toks = NULL;
-    int len = 0, cap = 0;
+    int n = 0, cap = 0;
 
     Token tok;
     do {
         tok = lexer_next(&lex);
-        if (len == cap) {
+        if (n == cap) {
             cap = cap ? cap * 2 : 8;
             toks = realloc(toks, cap * sizeof *toks);
             if (!toks) out_of_memory();
         }
-        toks[len++] = tok;
+        toks[n++] = tok;
     } while (tok.kind != TOK_EOF);
 
-    *count = len;
+    *len = n;
     return toks;
 }
 
 // At or past the end, returns the EOF token instead of reading out of bounds.
 static Token peek_at(const Parser *p, int k) {
-    TODO(p, k);
+    if (p->pos + k >= p->len) return p->toks[p->len - 1];
+    return p->toks[p->pos + k];
 }
 
 static Token peek(const Parser *p) {
-    TODO(p);
+    return p->toks[p->pos];
 }
 
 static bool check_at(const Parser *p, int k, TokenType kind) {
-    TODO(p, k, kind);
+    return peek_at(p, k).kind == kind;
 }
 
 static bool check(const Parser *p, TokenType kind) {
-    TODO(p, kind);
+    return check_at(p, 0, kind);
 }
 
 // Stays on EOF instead of moving past it.
 static Token advance(Parser *p) {
-    TODO(p);
+    Token tok = peek(p);
+    if (tok.kind != TOK_EOF) p->pos++;
+    return tok;
 }
 
 static bool match(Parser *p, TokenType kind) {
-    TODO(p, kind);
+    if (!check(p, kind)) return false;
+    advance(p);
+    return true;
 }
