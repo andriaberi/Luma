@@ -2,11 +2,11 @@
 #define LUMA_LEXER_H
 
 #include "lexer/token.h"
-#include "source/file.h"
+#include "source/source.h"
 
 typedef struct {
     const Source *src;
-    const char *p;           // next character to read
+    const char *p;
     const char *line_start;  // col = p - line_start + 1
     int line;
 } Lexer;

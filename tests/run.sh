@@ -12,7 +12,7 @@
 #
 #   tests/run.sh                 run all tests          (make test)
 #   tests/run.sh lex             run one folder         (make test lex)
-#   tests/run.sh lex/strings     run one test           (make test lex/strings)
+#   tests/run.sh lex/basic     run one test           (make test lex/basic)
 #   tests/run.sh update [...]    rewrite exit/expect from current output, then review with git diff
 #                                                       (make test update, make test update lex)
 
@@ -29,7 +29,7 @@ TRAILER='^// (args|exit|expect):'
 source_of() { awk -v t="$TRAILER" '$0 ~ t {exit} {print}' "$1"; }
 field()     { grep -m1 -E "^// $2:" "$1" | sed -E "s|^// $2: *||"; }
 expect_of() { awk '/^\/\/ expect:/{e=1; next} e{sub(/^\/\/ ?/, ""); print}' "$1"; }
-name()      { local n=${1#tests/}; echo "${n%.luma}"; }   # tests/lex/strings.luma -> lex/strings
+name()      { local n=${1#tests/}; echo "${n%.luma}"; }   # tests/lex/basic.luma -> lex/basic
 
 # Sets $got and $code.
 run() {

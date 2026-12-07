@@ -42,12 +42,12 @@ static int current_col(const Lexer *lex) {
     return (int) (lex->p - lex->line_start) + 1;
 }
 
-static Token make_token(const Lexer *lex, TokenType kind, const char *start, int line, int col) {
+static Token make_token(const Lexer *lex, TokenKind kind, const char *start, int line, int col) {
     return (Token) { .kind = kind, .start = start, .len = (int) (lex->p - start), .line = line, .col = col };
 }
 
-static TokenType ident_kind(const char *s, int len) {
-    static const struct { const char *word; TokenType kind; } keywords[] = {
+static TokenKind ident_kind(const char *s, int len) {
+    static const struct { const char *word; TokenKind kind; } keywords[] = {
         { "int", TOK_INT },         { "char", TOK_CHAR },         { "bool", TOK_BOOL },
         { "const", TOK_CONST },     { "struct", TOK_STRUCT },     { "enum", TOK_ENUM },
         { "fn", TOK_FN },           { "return", TOK_RETURN },
@@ -222,7 +222,7 @@ Token lexer_next(Lexer *lex) {
     }
 
     advance(lex);
-    TokenType kind;
+    TokenKind kind;
     switch (c) {
         case '(': kind = TOK_LPAREN; break;
         case ')': kind = TOK_RPAREN; break;
@@ -240,7 +240,10 @@ Token lexer_next(Lexer *lex) {
         case '!': kind = match(lex, '=') ? TOK_NE : TOK_BANG; break;
         case '+': kind = match(lex, '+') ? TOK_INC : match(lex, '=') ? TOK_PLUS_ASSIGN : TOK_PLUS; break;
         case '-':
-            kind = match(lex, '>') ? TOK_ARROW : match(lex, '-') ? TOK_DEC : match(lex, '=') ? TOK_MINUS_ASSIGN : TOK_MINUS;
+            kind = match(lex, '>') ? TOK_ARROW
+                 : match(lex, '-') ? TOK_DEC
+                 : match(lex, '=') ? TOK_MINUS_ASSIGN
+                 : TOK_MINUS;
             break;
         case '*': kind = match(lex, '=') ? TOK_STAR_ASSIGN : TOK_STAR; break;
         case '/': kind = match(lex, '=') ? TOK_SLASH_ASSIGN : TOK_SLASH; break;

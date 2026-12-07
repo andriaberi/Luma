@@ -1,7 +1,7 @@
 #ifndef LUMA_DIAG_H
 #define LUMA_DIAG_H
 
-#include "source/file.h"
+#include "source/source.h"
 
 // Prints "path:line:col: error: <message>", the source line and a ^ under col, then exits 1.
 // line and col are 1-based; col counts bytes, the ^ is placed by characters.

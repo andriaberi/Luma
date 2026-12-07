@@ -1,5 +1,5 @@
-#ifndef LUMA_FILE_H
-#define LUMA_FILE_H
+#ifndef LUMA_SOURCE_H
+#define LUMA_SOURCE_H
 
 #include <stddef.h>
 

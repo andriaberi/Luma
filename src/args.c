@@ -1,9 +1,10 @@
 #include "args.h"
-#include "version.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#define LUMA_VERSION "0.1.0"
 
 static void usage(FILE *out) {
     fprintf(out, "usage: luma <file.luma> [-o out | -d tokens|ast|asm]\n");
@@ -15,8 +16,8 @@ _Noreturn static void bad_args(const char *msg, const char *arg) {
     exit(1);
 }
 
-Options parse_args(int argc, char **argv) {
-    Options opt = { 0 };
+Args args_parse(int argc, char **argv) {
+    Args args = { 0 };
 
     if (argc < 2) {
         usage(stderr);
@@ -35,24 +36,24 @@ Options parse_args(int argc, char **argv) {
 
     if (argv[1][0] == '-') bad_args("unknown option", argv[1]);
 
-    opt.path = argv[1];
+    args.path = argv[1];
 
     // The only forms are "file" and "file -o out | -d mode".
-    if (argc == 2) return opt;
+    if (argc == 2) return args;
     if (argc == 3) bad_args("missing value after", argv[2]);
     if (argc > 4) bad_args("unexpected argument", argv[4]);
 
     const char *flag = argv[2], *value = argv[3];
 
     if (strcmp(flag, "-o") == 0) {
-        opt.out = value;
+        args.out = value;
     } else if (strcmp(flag, "-d") == 0) {
         if (strcmp(value, "tokens") == 0) {
-            opt.dump = DUMP_TOKENS;
+            args.dump = DUMP_TOKENS;
         } else if (strcmp(value, "ast") == 0) {
-            opt.dump = DUMP_AST;
+            args.dump = DUMP_AST;
         } else if (strcmp(value, "asm") == 0) {
-            opt.dump = DUMP_ASM;
+            args.dump = DUMP_ASM;
         } else {
             bad_args("unknown dump value", value);
         }
@@ -60,5 +61,5 @@ Options parse_args(int argc, char **argv) {
         bad_args("unknown option", flag);
     }
 
-    return opt;
+    return args;
 }

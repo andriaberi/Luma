@@ -1,9 +1,11 @@
-#include "source/file.h"
+#include "source/source.h"
 
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#include "source/diag.h"
 
 _Noreturn static void cannot_read(const char *path) {
     fprintf(stderr, "luma: cannot read '%s': %s\n", path, strerror(errno));
@@ -12,7 +14,7 @@ _Noreturn static void cannot_read(const char *path) {
 
 Source source_read(const char *path) {
     FILE *fp = fopen(path, "rb");
-    if (fp == NULL) cannot_read(path);
+    if (!fp) cannot_read(path);
 
     // Read in chunks until EOF: no size guess needed, and a directory fails here with EISDIR.
     size_t len = 0, cap = 0;
@@ -21,10 +23,7 @@ Source source_read(const char *path) {
         if (len == cap) {
             cap = cap ? cap * 2 : 4096;
             text = realloc(text, cap + 1);  // +1 for the '\0'
-            if (!text) {
-                fprintf(stderr, "luma: out of memory reading '%s'\n", path);
-                exit(1);
-            }
+            if (!text) out_of_memory();
         }
         len += fread(text + len, 1, cap - len, fp);
     } while (!feof(fp) && !ferror(fp));

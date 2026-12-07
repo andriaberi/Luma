@@ -46,11 +46,11 @@ static Token peek(const Parser *p) {
     return p->toks[p->pos];
 }
 
-static bool check_at(const Parser *p, int k, TokenType kind) {
+static bool check_at(const Parser *p, int k, TokenKind kind) {
     return peek_at(p, k).kind == kind;
 }
 
-static bool check(const Parser *p, TokenType kind) {
+static bool check(const Parser *p, TokenKind kind) {
     return check_at(p, 0, kind);
 }
 
@@ -61,7 +61,7 @@ static Token advance(Parser *p) {
     return tok;
 }
 
-static bool match(Parser *p, TokenType kind) {
+static bool match(Parser *p, TokenKind kind) {
     if (!check(p, kind)) return false;
     advance(p);
     return true;
@@ -70,7 +70,7 @@ static bool match(Parser *p, TokenType kind) {
 // Syntax errors
 
 // Fails with "expected <kind> <context>", e.g. "expected ';' after declaration".
-static Token expect(Parser *p, TokenType kind, const char *context) {
+static Token expect(Parser *p, TokenKind kind, const char *context) {
     Token tok = peek(p);
     if (match(p, kind)) return tok;
 
@@ -147,7 +147,6 @@ static Expr *make_expr(ExprKind kind, Token tok) {
     Expr *expr = NEW(Expr);
     expr->kind = kind;
     expr->tok = tok;
-
     return expr;
 }
 
@@ -193,7 +192,7 @@ static Expr *parse_unary(Parser *p) {
 }
 
 // Binding power of a binary operator, highest binds tightest; 0 if kind isn't one.
-static int binary_prec(TokenType kind) {
+static int binary_prec(TokenKind kind) {
     switch (kind) {
         case TOK_STAR:
         case TOK_SLASH:

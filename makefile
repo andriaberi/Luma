@@ -5,7 +5,7 @@
 #   make test     run tests: make test [update] [folder | folder/test ...]
 #   make help     list targets
 
-CC      ?= cc
+CC       ?= cc
 CFLAGS   ?= -O0 -g3
 WARN     := -Wall -Wextra -Wpedantic -Wshadow -Wstrict-prototypes -Wmissing-prototypes
 CPPFLAGS += -Isrc
@@ -24,7 +24,7 @@ build/%.o: src/%.c makefile
 	@mkdir -p $(@D)
 	$(CC) -std=c11 $(WARN) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c -o $@ $<
 
-# Words after "test" (update, cli, lex/strings) go to the test runner, not to make.
+# Words after "test" (update, cli, lex/basic) go to the test runner, not to make.
 ifeq (test,$(firstword $(MAKECMDGOALS)))
 TEST_ARGS := $(wordlist 2,$(words $(MAKECMDGOALS)),$(MAKECMDGOALS))
 $(eval $(TEST_ARGS):;@:)

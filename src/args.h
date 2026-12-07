@@ -12,9 +12,9 @@ typedef struct {
     const char *path;
     const char *out;
     DumpMode dump;
-} Options;
+} Args;
 
 // Handles -h, -v and bad arguments itself: prints, then exits.
-Options parse_args(int argc, char **argv);
+Args args_parse(int argc, char **argv);
 
 #endif

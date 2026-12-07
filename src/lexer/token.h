@@ -1,92 +1,101 @@
 #ifndef LUMA_TOKEN_H
 #define LUMA_TOKEN_H
 
+// X(name, how it reads in error messages)
+#define TOKENS(X) \
+    X(EOF,            "end of file")  \
+    X(IDENT,          "identifier")   \
+    X(INTEGER,        "integer")      \
+    X(CHARACTER,      "character")    \
+    X(STRING,         "string")       \
+    X(INT,            "'int'")        \
+    X(CHAR,           "'char'")       \
+    X(BOOL,           "'bool'")       \
+    X(CONST,          "'const'")      \
+    X(STRUCT,         "'struct'")     \
+    X(ENUM,           "'enum'")       \
+    X(FN,             "'fn'")         \
+    X(RETURN,         "'return'")     \
+    X(WHEN,           "'when'")       \
+    X(LOOP,           "'loop'")       \
+    X(BREAK,          "'break'")      \
+    X(CONTINUE,       "'continue'")   \
+    X(IMPORT,         "'import'")     \
+    X(EXPORT,         "'export'")     \
+    X(NEW,            "'new'")        \
+    X(DELETE,         "'delete'")     \
+    X(IN,             "'in'")         \
+    X(OUT,            "'out'")        \
+    X(ERR,            "'err'")        \
+    X(TRUE,           "'true'")       \
+    X(FALSE,          "'false'")      \
+    X(NULL,           "'null'")       \
+    X(UNDERSCORE,     "'_'")          \
+    X(LPAREN,         "'('")          \
+    X(RPAREN,         "')'")          \
+    X(LBRACKET,       "'['")          \
+    X(RBRACKET,       "']'")          \
+    X(LBRACE,         "'{'")          \
+    X(RBRACE,         "'}'")          \
+    X(COMMA,          "','")          \
+    X(SEMICOLON,      "';'")          \
+    X(COLON,          "':'")          \
+    X(DOT,            "'.'")          \
+    X(DOTDOT,         "'..'")         \
+    X(FAT_ARROW,      "'=>'")         \
+    X(ARROW,          "'->'")         \
+    X(AT,             "'@'")          \
+    X(AMP,            "'&'")          \
+    X(BANG,           "'!'")          \
+    X(TILDE,          "'~'")          \
+    X(PLUS,           "'+'")          \
+    X(MINUS,          "'-'")          \
+    X(STAR,           "'*'")          \
+    X(SLASH,          "'/'")          \
+    X(PERCENT,        "'%'")          \
+    X(SHL,            "'<<'")         \
+    X(SHR,            "'>>'")         \
+    X(PIPE,           "'|'")          \
+    X(CARET,          "'^'")          \
+    X(LT,             "'<'")          \
+    X(LE,             "'<='")         \
+    X(GT,             "'>'")          \
+    X(GE,             "'>='")         \
+    X(EQ,             "'=='")         \
+    X(NE,             "'!='")         \
+    X(AND_AND,        "'&&'")         \
+    X(PIPE_PIPE,      "'||'")         \
+    X(ASSIGN,         "'='")          \
+    X(PLUS_ASSIGN,    "'+='")         \
+    X(MINUS_ASSIGN,   "'-='")         \
+    X(STAR_ASSIGN,    "'*='")         \
+    X(SLASH_ASSIGN,   "'/='")         \
+    X(PERCENT_ASSIGN, "'%='")         \
+    X(AMP_ASSIGN,     "'&='")         \
+    X(PIPE_ASSIGN,    "'|='")         \
+    X(CARET_ASSIGN,   "'^='")         \
+    X(SHL_ASSIGN,     "'<<='")        \
+    X(SHR_ASSIGN,     "'>>='")        \
+    X(INC,            "'++'")         \
+    X(DEC,            "'--'")
+
 typedef enum {
-    TOK_EOF,
-    TOK_UNKNOWN,
-
-    // Tokens with text
-    TOK_IDENT,
-    TOK_INTEGER,
-    TOK_CHARACTER,
-    TOK_STRING,
-
-    // Keywords
-    TOK_INT, TOK_CHAR, TOK_BOOL,
-    TOK_CONST, TOK_STRUCT, TOK_ENUM,
-    TOK_FN, TOK_RETURN,
-    TOK_WHEN, TOK_LOOP,
-    TOK_BREAK, TOK_CONTINUE,
-    TOK_IMPORT, TOK_EXPORT,
-    TOK_NEW, TOK_DELETE,
-    TOK_IN, TOK_OUT, TOK_ERR,
-    TOK_TRUE, TOK_FALSE, TOK_NULL,
-    TOK_UNDERSCORE,     // _
-
-    // Delimiters
-    TOK_LPAREN,         // (
-    TOK_RPAREN,         // )
-    TOK_LBRACKET,       // [
-    TOK_RBRACKET,       // ]
-    TOK_LBRACE,         // {
-    TOK_RBRACE,         // }
-    TOK_COMMA,          // ,
-    TOK_SEMICOLON,      // ;
-    TOK_COLON,          // :
-    TOK_DOT,            // .
-    TOK_DOTDOT,         // ..
-    TOK_FAT_ARROW,      // =>
-    TOK_ARROW,          // ->
-
-    // Operators
-    TOK_AT,             // @
-    TOK_AMP,            // &
-    TOK_BANG,           // !
-    TOK_TILDE,          // ~
-    TOK_PLUS,           // +
-    TOK_MINUS,          // -
-    TOK_STAR,           // *
-    TOK_SLASH,          // /
-    TOK_PERCENT,        // %
-    TOK_SHL,            // <<
-    TOK_SHR,            // >>
-    TOK_PIPE,           // |
-    TOK_CARET,          // ^
-    TOK_LT,             // <
-    TOK_LE,             // <=
-    TOK_GT,             // >
-    TOK_GE,             // >=
-    TOK_EQ,             // ==
-    TOK_NE,             // !=
-    TOK_AND_AND,        // &&
-    TOK_PIPE_PIPE,      // ||
-
-    // Assignment statements
-    TOK_ASSIGN,         // =
-    TOK_PLUS_ASSIGN,    // +=
-    TOK_MINUS_ASSIGN,   // -=
-    TOK_STAR_ASSIGN,    // *=
-    TOK_SLASH_ASSIGN,   // /=
-    TOK_PERCENT_ASSIGN, // %=
-    TOK_AMP_ASSIGN,     // &=
-    TOK_PIPE_ASSIGN,    // |=
-    TOK_CARET_ASSIGN,   // ^=
-    TOK_SHL_ASSIGN,     // <<=
-    TOK_SHR_ASSIGN,     // >>=
-    TOK_INC,            // ++
-    TOK_DEC             // --
-} TokenType;
+    #define X(name, desc) TOK_##name,
+        TOKENS(X)
+    #undef X
+} TokenKind;
 
 typedef struct {
-    TokenType kind;
+    TokenKind kind;
     const char *start;  // into the source text, not '\0'-terminated
     int len;
     int line, col;      // 1-based; col counts bytes
 } Token;
 
-const char *token_name(TokenType type);
+// "TOK_SEMICOLON", for -d tokens.
+const char *token_name(TokenKind kind);
 
-// How a token type reads in error messages: "';'", "'fn'", "identifier", "end of file".
-const char *token_desc(TokenType type);
+// "';'", "'fn'", "identifier", "end of file".
+const char *token_desc(TokenKind kind);
 
 #endif
