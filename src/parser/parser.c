@@ -4,7 +4,6 @@
 #include "lexer/lexer.h"
 #include "parser/ast.h"
 #include "source/diag.h"
-#include "todo.h"
 
 // The whole file is lexed up front, so lookahead of any distance is just toks[pos + k].
 typedef struct {
@@ -70,8 +69,7 @@ static bool match(Parser *p, TokenType kind) {
 
 // Syntax errors
 
-// Fails with "expected <kind> <context>", e.g. "expected ';' after declaration". Points just after
-// the previous token: a missing ';' belongs at the end of its line, not at the next line's first token.
+// Fails with "expected <kind> <context>", e.g. "expected ';' after declaration".
 static Token expect(Parser *p, TokenType kind, const char *context) {
     Token tok = peek(p);
     if (match(p, kind)) return tok;
@@ -121,7 +119,6 @@ static TypeSpec *parse_base_type(Parser *p) {
     return type;
 }
 
-// Prefixes nest left to right: in []@Node the slice is outermost, so each prefix wraps the type after it.
 static TypeSpec *parse_type(Parser *p) {
     Token tok = peek(p);
 
@@ -140,4 +137,108 @@ static TypeSpec *parse_type(Parser *p) {
     }
 
     return parse_base_type(p);
+}
+
+// Expressions
+
+static Expr *parse_expr(Parser *p);
+
+static Expr *make_expr(ExprKind kind, Token tok) {
+    Expr *expr = NEW(Expr);
+    expr->kind = kind;
+    expr->tok = tok;
+
+    return expr;
+}
+
+static Expr *parse_primary(Parser *p) {
+    Token tok = peek(p);
+
+    switch (tok.kind) {
+        case TOK_INTEGER:   advance(p); return make_expr(EXPR_INT, tok);
+        case TOK_CHARACTER: advance(p); return make_expr(EXPR_CHAR, tok);
+        case TOK_STRING:    advance(p); return make_expr(EXPR_STRING, tok);
+        case TOK_TRUE:
+        case TOK_FALSE:     advance(p); return make_expr(EXPR_BOOL, tok);
+        case TOK_NULL:      advance(p); return make_expr(EXPR_NULL, tok);
+        case TOK_IDENT:     advance(p); return make_expr(EXPR_NAME, tok);
+        case TOK_LPAREN: {
+            advance(p);
+            Expr *expr = parse_expr(p);
+            expect(p, TOK_RPAREN, "after expression");
+            return expr;
+        }
+        default:
+            error_expected(p, "expression");
+    }
+}
+
+static Expr *parse_unary(Parser *p) {
+    Token tok = peek(p);
+
+    switch (tok.kind) {
+        case TOK_AT:
+        case TOK_AMP:
+        case TOK_BANG:
+        case TOK_TILDE:
+        case TOK_MINUS: {
+            advance(p);
+            Expr *expr = make_expr(EXPR_UNARY, tok);
+            expr->operand = parse_unary(p);
+            return expr;
+        }
+        default:
+            return parse_primary(p);
+    }
+}
+
+// Binding power of a binary operator, highest binds tightest; 0 if kind isn't one.
+static int binary_prec(TokenType kind) {
+    switch (kind) {
+        case TOK_STAR:
+        case TOK_SLASH:
+        case TOK_PERCENT:
+        case TOK_AMP:
+        case TOK_SHL:
+        case TOK_SHR:
+            return 6;
+        case TOK_PLUS:
+        case TOK_MINUS:
+        case TOK_PIPE:
+        case TOK_CARET:
+            return 5;
+        case TOK_LT:
+        case TOK_LE:
+        case TOK_GT:
+        case TOK_GE:
+            return 4;
+        case TOK_EQ:
+        case TOK_NE:
+            return 3;
+        case TOK_AND_AND:
+            return 2;
+        case TOK_PIPE_PIPE:
+            return 1;
+        default:
+            return 0;
+    }
+}
+
+// Precedence climbing: the right side only takes operators that bind tighter than op.
+static Expr *parse_binary(Parser *p, int min_prec) {
+    Expr *left = parse_unary(p);
+
+    while (binary_prec(peek(p).kind) >= min_prec) {
+        Token op = advance(p);
+        Expr *expr = make_expr(EXPR_BINARY, op);
+        expr->left = left;
+        expr->right = parse_binary(p, binary_prec(op.kind) + 1);
+        left = expr;
+    }
+
+    return left;
+}
+
+static Expr *parse_expr(Parser *p) {
+    return parse_binary(p, 1);
 }

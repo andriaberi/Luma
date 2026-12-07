@@ -13,7 +13,6 @@ typedef struct {
 
 void list_push(List *list, void *item);
 
-// Zeroed memory for one node, so fields a parse function doesn't set are NULL, 0 or an empty List.
 void *ast_new(size_t size);
 #define NEW(T) ((T *) ast_new(sizeof(T)))
 
@@ -41,6 +40,28 @@ struct TypeSpec {
     Token size;         // ARRAY
     Token module;       // NAMED: len 0 without a module prefix
     Token name;         // NAMED
+};
+
+// Expressions
+
+typedef enum {
+    EXPR_INT,
+    EXPR_CHAR,
+    EXPR_STRING,
+    EXPR_BOOL,          // true, false
+    EXPR_NULL,
+    EXPR_NAME,
+    EXPR_UNARY,         // @ & - ! ~
+    EXPR_BINARY
+} ExprKind;
+
+typedef struct Expr Expr;
+
+struct Expr {
+    ExprKind kind;
+    Token tok;          // the literal or name; the operator for UNARY and BINARY
+    Expr *operand;      // UNARY
+    Expr *left, *right; // BINARY
 };
 
 #endif
