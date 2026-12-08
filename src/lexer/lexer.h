@@ -1,20 +1,38 @@
-#ifndef LUMA_LEXER_H
-#define LUMA_LEXER_H
+#pragma once
 
 #include "lexer/token.h"
 #include "source/source.h"
 
-typedef struct {
-    const Source *src;
-    const char *p;
-    const char *line_start;  // col = p - line_start + 1
-    int line;
-} Lexer;
+namespace luma {
 
-Lexer lexer_init(const Source *src);
+class Lexer {
+public:
+    explicit Lexer(const Source &src);
 
-// Next token, or TOK_EOF at the end (and on every call after that).
-// On a lexical error, reports it with error_at() and exits 1.
-Token lexer_next(Lexer *lex);
+    // Next token, or TokenKind::Eof at the end (and on every call after that).
+    // Throws CompileError on a lexical error.
+    Token next();
 
-#endif
+private:
+    bool at_end() const;
+    char peek() const;
+    char peek_next() const;
+    char advance();
+    bool match(char c);
+    int current_col() const;
+    Token make_token(TokenKind kind, const char *start, int line, int col) const;
+
+    void skip_whitespace();
+    void escape();
+    void char_literal();
+    void interpolation();
+    void string_literal();
+    void number(int line, int col);
+
+    const Source &src_;
+    const char *p_;
+    const char *line_start_;  // col = p_ - line_start_ + 1
+    int line_ = 1;
+};
+
+}  // namespace luma

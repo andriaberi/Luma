@@ -1,101 +1,103 @@
-#ifndef LUMA_TOKEN_H
-#define LUMA_TOKEN_H
+#pragma once
 
-// X(name, how it reads in error messages)
-#define TOKENS(X) \
-    X(EOF,            "end of file")  \
-    X(IDENT,          "identifier")   \
-    X(INTEGER,        "integer")      \
-    X(CHARACTER,      "character")    \
-    X(STRING,         "string")       \
-    X(INT,            "'int'")        \
-    X(CHAR,           "'char'")       \
-    X(BOOL,           "'bool'")       \
-    X(CONST,          "'const'")      \
-    X(STRUCT,         "'struct'")     \
-    X(ENUM,           "'enum'")       \
-    X(FN,             "'fn'")         \
-    X(RETURN,         "'return'")     \
-    X(WHEN,           "'when'")       \
-    X(LOOP,           "'loop'")       \
-    X(BREAK,          "'break'")      \
-    X(CONTINUE,       "'continue'")   \
-    X(IMPORT,         "'import'")     \
-    X(EXPORT,         "'export'")     \
-    X(NEW,            "'new'")        \
-    X(DELETE,         "'delete'")     \
-    X(IN,             "'in'")         \
-    X(OUT,            "'out'")        \
-    X(ERR,            "'err'")        \
-    X(TRUE,           "'true'")       \
-    X(FALSE,          "'false'")      \
-    X(NULL,           "'null'")       \
-    X(UNDERSCORE,     "'_'")          \
-    X(LPAREN,         "'('")          \
-    X(RPAREN,         "')'")          \
-    X(LBRACKET,       "'['")          \
-    X(RBRACKET,       "']'")          \
-    X(LBRACE,         "'{'")          \
-    X(RBRACE,         "'}'")          \
-    X(COMMA,          "','")          \
-    X(SEMICOLON,      "';'")          \
-    X(COLON,          "':'")          \
-    X(DOT,            "'.'")          \
-    X(DOTDOT,         "'..'")         \
-    X(FAT_ARROW,      "'=>'")         \
-    X(ARROW,          "'->'")         \
-    X(AT,             "'@'")          \
-    X(AMP,            "'&'")          \
-    X(BANG,           "'!'")          \
-    X(TILDE,          "'~'")          \
-    X(PLUS,           "'+'")          \
-    X(MINUS,          "'-'")          \
-    X(STAR,           "'*'")          \
-    X(SLASH,          "'/'")          \
-    X(PERCENT,        "'%'")          \
-    X(SHL,            "'<<'")         \
-    X(SHR,            "'>>'")         \
-    X(PIPE,           "'|'")          \
-    X(CARET,          "'^'")          \
-    X(LT,             "'<'")          \
-    X(LE,             "'<='")         \
-    X(GT,             "'>'")          \
-    X(GE,             "'>='")         \
-    X(EQ,             "'=='")         \
-    X(NE,             "'!='")         \
-    X(AND_AND,        "'&&'")         \
-    X(PIPE_PIPE,      "'||'")         \
-    X(ASSIGN,         "'='")          \
-    X(PLUS_ASSIGN,    "'+='")         \
-    X(MINUS_ASSIGN,   "'-='")         \
-    X(STAR_ASSIGN,    "'*='")         \
-    X(SLASH_ASSIGN,   "'/='")         \
-    X(PERCENT_ASSIGN, "'%='")         \
-    X(AMP_ASSIGN,     "'&='")         \
-    X(PIPE_ASSIGN,    "'|='")         \
-    X(CARET_ASSIGN,   "'^='")         \
-    X(SHL_ASSIGN,     "'<<='")        \
-    X(SHR_ASSIGN,     "'>>='")        \
-    X(INC,            "'++'")         \
-    X(DEC,            "'--'")
+#include <string_view>
 
-typedef enum {
-    #define X(name, desc) TOK_##name,
-        TOKENS(X)
+namespace luma {
+
+// X(kind, name in -d tokens after "TOK_", how it reads in error messages)
+#define LUMA_TOKENS(X) \
+    X(Eof,           EOF,            "end of file")  \
+    X(Ident,         IDENT,          "identifier")   \
+    X(Integer,       INTEGER,        "integer")      \
+    X(Character,     CHARACTER,      "character")    \
+    X(String,        STRING,         "string")       \
+    X(Int,           INT,            "'int'")        \
+    X(Char,          CHAR,           "'char'")       \
+    X(Bool,          BOOL,           "'bool'")       \
+    X(Const,         CONST,          "'const'")      \
+    X(Struct,        STRUCT,         "'struct'")     \
+    X(Enum,          ENUM,           "'enum'")       \
+    X(Fn,            FN,             "'fn'")         \
+    X(Return,        RETURN,         "'return'")     \
+    X(When,          WHEN,           "'when'")       \
+    X(Loop,          LOOP,           "'loop'")       \
+    X(Break,         BREAK,          "'break'")      \
+    X(Continue,      CONTINUE,       "'continue'")   \
+    X(Import,        IMPORT,         "'import'")     \
+    X(Export,        EXPORT,         "'export'")     \
+    X(New,           NEW,            "'new'")        \
+    X(Delete,        DELETE,         "'delete'")     \
+    X(In,            IN,             "'in'")         \
+    X(Out,           OUT,            "'out'")        \
+    X(Err,           ERR,            "'err'")        \
+    X(True,          TRUE,           "'true'")       \
+    X(False,         FALSE,          "'false'")      \
+    X(Null,          NULL,           "'null'")       \
+    X(Underscore,    UNDERSCORE,     "'_'")          \
+    X(LParen,        LPAREN,         "'('")          \
+    X(RParen,        RPAREN,         "')'")          \
+    X(LBracket,      LBRACKET,       "'['")          \
+    X(RBracket,      RBRACKET,       "']'")          \
+    X(LBrace,        LBRACE,         "'{'")          \
+    X(RBrace,        RBRACE,         "'}'")          \
+    X(Comma,         COMMA,          "','")          \
+    X(Semicolon,     SEMICOLON,      "';'")          \
+    X(Colon,         COLON,          "':'")          \
+    X(Dot,           DOT,            "'.'")          \
+    X(DotDot,        DOTDOT,         "'..'")         \
+    X(FatArrow,      FAT_ARROW,      "'=>'")         \
+    X(Arrow,         ARROW,          "'->'")         \
+    X(At,            AT,             "'@'")          \
+    X(Amp,           AMP,            "'&'")          \
+    X(Bang,          BANG,           "'!'")          \
+    X(Tilde,         TILDE,          "'~'")          \
+    X(Plus,          PLUS,           "'+'")          \
+    X(Minus,         MINUS,          "'-'")          \
+    X(Star,          STAR,           "'*'")          \
+    X(Slash,         SLASH,          "'/'")          \
+    X(Percent,       PERCENT,        "'%'")          \
+    X(Shl,           SHL,            "'<<'")         \
+    X(Shr,           SHR,            "'>>'")         \
+    X(Pipe,          PIPE,           "'|'")          \
+    X(Caret,         CARET,          "'^'")          \
+    X(Lt,            LT,             "'<'")          \
+    X(Le,            LE,             "'<='")         \
+    X(Gt,            GT,             "'>'")          \
+    X(Ge,            GE,             "'>='")         \
+    X(Eq,            EQ,             "'=='")         \
+    X(Ne,            NE,             "'!='")         \
+    X(AndAnd,        AND_AND,        "'&&'")         \
+    X(PipePipe,      PIPE_PIPE,      "'||'")         \
+    X(Assign,        ASSIGN,         "'='")          \
+    X(PlusAssign,    PLUS_ASSIGN,    "'+='")         \
+    X(MinusAssign,   MINUS_ASSIGN,   "'-='")         \
+    X(StarAssign,    STAR_ASSIGN,    "'*='")         \
+    X(SlashAssign,   SLASH_ASSIGN,   "'/='")         \
+    X(PercentAssign, PERCENT_ASSIGN, "'%='")         \
+    X(AmpAssign,     AMP_ASSIGN,     "'&='")         \
+    X(PipeAssign,    PIPE_ASSIGN,    "'|='")         \
+    X(CaretAssign,   CARET_ASSIGN,   "'^='")         \
+    X(ShlAssign,     SHL_ASSIGN,     "'<<='")        \
+    X(ShrAssign,     SHR_ASSIGN,     "'>>='")        \
+    X(Inc,           INC,            "'++'")         \
+    X(Dec,           DEC,            "'--'")
+
+enum class TokenKind {
+    #define X(kind, name, desc) kind,
+        LUMA_TOKENS(X)
     #undef X
-} TokenKind;
+};
 
-typedef struct {
-    TokenKind kind;
-    const char *start;  // into the source text, not '\0'-terminated
-    int len;
-    int line, col;      // 1-based; col counts bytes
-} Token;
+struct Token {
+    TokenKind kind = TokenKind::Eof;
+    std::string_view text;  // into the source text; empty for Eof
+    int line = 0, col = 0;  // 1-based; col counts bytes
+};
 
 // "TOK_SEMICOLON", for -d tokens.
-const char *token_name(TokenKind kind);
+std::string_view token_name(TokenKind kind);
 
 // "';'", "'fn'", "identifier", "end of file".
-const char *token_desc(TokenKind kind);
+std::string_view token_desc(TokenKind kind);
 
-#endif
+}  // namespace luma

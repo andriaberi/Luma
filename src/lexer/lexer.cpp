@@ -1,0 +1,259 @@
+#include "lexer/lexer.h"
+
+#include <format>
+
+#include "source/diag.h"
+
+namespace luma {
+
+namespace {
+
+bool is_digit(char c) { return c >= '0' && c <= '9'; }
+bool is_hex_digit(char c) { return is_digit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'); }
+bool is_ident_start(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_'; }
+bool is_ident_char(char c) { return is_ident_start(c) || is_digit(c); }
+
+TokenKind ident_kind(std::string_view text) {
+    static constexpr struct { std::string_view word; TokenKind kind; } keywords[] = {
+        { "int", TokenKind::Int },         { "char", TokenKind::Char },         { "bool", TokenKind::Bool },
+        { "const", TokenKind::Const },     { "struct", TokenKind::Struct },     { "enum", TokenKind::Enum },
+        { "fn", TokenKind::Fn },           { "return", TokenKind::Return },
+        { "when", TokenKind::When },       { "loop", TokenKind::Loop },
+        { "break", TokenKind::Break },     { "continue", TokenKind::Continue },
+        { "import", TokenKind::Import },   { "export", TokenKind::Export },
+        { "new", TokenKind::New },         { "delete", TokenKind::Delete },
+        { "in", TokenKind::In },           { "out", TokenKind::Out },           { "err", TokenKind::Err },
+        { "true", TokenKind::True },       { "false", TokenKind::False },       { "null", TokenKind::Null },
+        { "_", TokenKind::Underscore },
+    };
+    for (const auto &keyword : keywords) {
+        if (keyword.word == text) return keyword.kind;
+    }
+    return TokenKind::Ident;
+}
+
+bool is_reserved(std::string_view text) {
+    return text == "extern" || text == "defer";
+}
+
+}  // namespace
+
+Lexer::Lexer(const Source &src) : src_(src), p_(src.text.c_str()), line_start_(p_) {}
+
+bool Lexer::at_end() const {
+    return p_ >= src_.text.c_str() + src_.text.size();
+}
+
+// At the end this is std::string's terminating '\0', so character-class loops stop there.
+char Lexer::peek() const {
+    return *p_;
+}
+
+char Lexer::peek_next() const {
+    return at_end() ? '\0' : p_[1];
+}
+
+char Lexer::advance() {
+    char c = *p_++;
+    if (c == '\n') {
+        line_++;
+        line_start_ = p_;
+    }
+    return c;
+}
+
+bool Lexer::match(char c) {
+    if (at_end() || peek() != c) return false;
+    advance();
+    return true;
+}
+
+int Lexer::current_col() const {
+    return static_cast<int>(p_ - line_start_) + 1;
+}
+
+Token Lexer::make_token(TokenKind kind, const char *start, int line, int col) const {
+    return Token { .kind = kind, .text = std::string_view(start, p_), .line = line, .col = col };
+}
+
+void Lexer::skip_whitespace() {
+    while (!at_end()) {
+        char c = peek();
+        if (c == ' ' || c == '\t' || c == '\r' || c == '\n') {
+            advance();
+        } else if (c == '/' && peek_next() == '/') {
+            while (!at_end() && peek() != '\n') advance();
+        } else if (c == '/' && peek_next() == '*') {
+            int line = line_, col = current_col();
+            advance();
+            advance();
+            // Block comments don't nest: the first "*/" ends it.
+            while (!(peek() == '*' && peek_next() == '/')) {
+                if (at_end()) throw CompileError { line, col, "unterminated comment" };
+                advance();
+            }
+            advance();
+            advance();
+        } else {
+            return;
+        }
+    }
+}
+
+void Lexer::escape() {
+    int line = line_, col = current_col();
+    advance();
+    char c = peek();
+    if (c == 'x') {
+        // p_[2] is safe: p_[1] was a hex digit, so at worst p_[2] is the trailing '\0'.
+        if (!is_hex_digit(peek_next()) || !is_hex_digit(p_[2])) {
+            throw CompileError { line, col, "'\\x' needs two hex digits" };
+        }
+        advance();
+        advance();
+        advance();
+    } else if (std::string_view("ntr0\\'\"$").find(c) != std::string_view::npos) {
+        advance();
+    } else {
+        throw CompileError { line, col, "invalid escape sequence" };
+    }
+}
+
+void Lexer::char_literal() {
+    int line = line_, col = current_col();
+    advance();
+    char c = peek();
+    if (c == '\\') {
+        escape();
+    } else if (c == '\'') {
+        throw CompileError { line, col, "empty character literal" };
+    } else if (c >= 32 && c <= 126) {
+        advance();
+    } else if (!at_end() && c != '\n') {  // end of input or line falls through to "unterminated"
+        throw CompileError { line_, current_col(), "invalid character in character literal" };
+    }
+    if (!match('\'')) throw CompileError { line, col, "unterminated character literal" };
+}
+
+// The expression is left for the parser to lex again.
+void Lexer::interpolation() {
+    int line = line_, col = current_col();
+    advance();
+    advance();
+    while (peek() != '}') {
+        // Strings aren't allowed inside, so a '"' means the '}' is missing.
+        if (at_end() || peek() == '\n' || peek() == '"') throw CompileError { line, col, "unterminated interpolation" };
+        if (peek() == '\'') {
+            char_literal();  // may hold a '}'
+        } else {
+            advance();
+        }
+    }
+    advance();
+}
+
+void Lexer::string_literal() {
+    int line = line_, col = current_col();
+    advance();
+    while (peek() != '"') {
+        if (at_end() || peek() == '\n') throw CompileError { line, col, "unterminated string literal" };
+        if (peek() == '\\') {
+            escape();
+        } else if (peek() == '$' && peek_next() == '{') {
+            interpolation();
+        } else {
+            advance();
+        }
+    }
+    advance();
+}
+
+void Lexer::number(int line, int col) {
+    if (peek() == '0' && peek_next() == 'x') {
+        advance();
+        advance();
+        const char *digits = p_;
+        while (is_hex_digit(peek())) advance();
+        if (p_ == digits) throw CompileError { line, col, "expected hex digits after '0x'" };
+        // Leading zeros don't count toward the 8-digit (32-bit) limit.
+        while (*digits == '0' && digits < p_ - 1) digits++;
+        if (p_ - digits > 8) throw CompileError { line, col, "integer literal is too large" };
+    } else {
+        // 2147483648 passes: it is valid after a unary '-', which only the parser can see.
+        long long value = 0;
+        while (is_digit(peek())) {
+            value = value * 10 + (advance() - '0');
+            if (value > 2147483648LL) throw CompileError { line, col, "integer literal is too large" };
+        }
+    }
+    if (is_ident_char(peek())) {
+        throw CompileError { line_, current_col(), std::format("invalid character '{}' in number", peek()) };
+    }
+}
+
+Token Lexer::next() {
+    using enum TokenKind;
+
+    skip_whitespace();
+
+    const char *start = p_;
+    int line = line_, col = current_col();
+
+    if (at_end()) return make_token(Eof, start, line, col);
+
+    char c = peek();
+
+    if (is_digit(c)) {
+        number(line, col);
+        return make_token(Integer, start, line, col);
+    }
+    if (is_ident_start(c)) {
+        while (is_ident_char(peek())) advance();
+        std::string_view text(start, p_);
+        if (is_reserved(text)) throw CompileError { line, col, std::format("'{}' is reserved", text) };
+        return make_token(ident_kind(text), start, line, col);
+    }
+    if (c == '\'') {
+        char_literal();
+        return make_token(Character, start, line, col);
+    }
+    if (c == '"') {
+        string_literal();
+        return make_token(String, start, line, col);
+    }
+
+    advance();
+    TokenKind kind;
+    switch (c) {
+        case '(': kind = LParen; break;
+        case ')': kind = RParen; break;
+        case '[': kind = LBracket; break;
+        case ']': kind = RBracket; break;
+        case '{': kind = LBrace; break;
+        case '}': kind = RBrace; break;
+        case ',': kind = Comma; break;
+        case ';': kind = Semicolon; break;
+        case ':': kind = Colon; break;
+        case '@': kind = At; break;
+        case '~': kind = Tilde; break;
+        case '.': kind = match('.') ? DotDot : Dot; break;
+        case '=': kind = match('>') ? FatArrow : match('=') ? Eq : Assign; break;
+        case '!': kind = match('=') ? Ne : Bang; break;
+        case '+': kind = match('+') ? Inc : match('=') ? PlusAssign : Plus; break;
+        case '-': kind = match('>') ? Arrow : match('-') ? Dec : match('=') ? MinusAssign : Minus; break;
+        case '*': kind = match('=') ? StarAssign : Star; break;
+        case '/': kind = match('=') ? SlashAssign : Slash; break;
+        case '%': kind = match('=') ? PercentAssign : Percent; break;
+        case '^': kind = match('=') ? CaretAssign : Caret; break;
+        case '&': kind = match('&') ? AndAnd : match('=') ? AmpAssign : Amp; break;
+        case '|': kind = match('|') ? PipePipe : match('=') ? PipeAssign : Pipe; break;
+        case '<': kind = match('<') ? (match('=') ? ShlAssign : Shl) : match('=') ? Le : Lt; break;
+        case '>': kind = match('>') ? (match('=') ? ShrAssign : Shr) : match('=') ? Ge : Gt; break;
+        default:
+            if (c >= 32 && c <= 126) throw CompileError { line, col, std::format("unexpected character '{}'", c) };
+            throw CompileError { line, col, std::format("unexpected byte 0x{:02X}", static_cast<unsigned char>(c)) };
+    }
+    return make_token(kind, start, line, col);
+}
+
+}  // namespace luma

@@ -1,20 +1,18 @@
-#ifndef LUMA_ARGS_H
-#define LUMA_ARGS_H
+#pragma once
 
-typedef enum {
-    DUMP_NONE,
-    DUMP_TOKENS,
-    DUMP_AST,
-    DUMP_ASM
-} DumpMode;
+#include <string>
 
-typedef struct {
-    const char *path;
-    const char *out;
-    DumpMode dump;
-} Args;
+namespace luma {
+
+enum class DumpMode { None, Tokens, Ast, Asm };
+
+struct Args {
+    std::string path;
+    std::string out;
+    DumpMode dump = DumpMode::None;
+};
 
 // Handles -h, -v and bad arguments itself: prints, then exits.
-Args args_parse(int argc, char **argv);
+Args parse_args(int argc, char **argv);
 
-#endif
+}  // namespace luma

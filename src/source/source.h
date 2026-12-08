@@ -1,18 +1,19 @@
-#ifndef LUMA_SOURCE_H
-#define LUMA_SOURCE_H
+#pragma once
 
-#include <stddef.h>
+#include <string>
+#include <string_view>
 
-typedef struct {
-    const char *path;
-    const char *text;
-    size_t len;
-} Source;
+namespace luma {
+
+struct Source {
+    std::string path;
+    std::string text;
+
+    // Line n (1-based) without its line ending; empty past the end.
+    std::string_view line(int n) const;
+};
 
 // Reads the whole file; prints an error and exits 1 if it cannot be read.
-Source source_read(const char *path);
+Source read_source(std::string path);
 
-// Start of line `line` (1-based) in src->text; *len gets its length without the line ending.
-const char *source_line(const Source *src, int line, size_t *len);
-
-#endif
+}  // namespace luma

@@ -1,28 +1,28 @@
-# Luma compiler (stage 0, written in C)
+# Luma compiler (stage 0, written in C++)
 #
 #   make          build build/luma
 #   make clean    delete build/
 #   make test     run tests: make test [update] [folder | folder/test ...]
 #   make help     list targets
 
-CC       ?= cc
-CFLAGS   ?= -O0 -g3
-WARN     := -Wall -Wextra -Wpedantic -Wshadow -Wstrict-prototypes -Wmissing-prototypes
+CXX      ?= c++
+CXXFLAGS ?= -O0 -g3
+WARN     := -Wall -Wextra -Wpedantic -Wshadow -Wmissing-declarations
 CPPFLAGS += -Isrc
 
 BIN := build/luma
-SRC := $(shell find src -name '*.c')
-OBJ := $(SRC:src/%.c=build/%.o)
+SRC := $(shell find src -name '*.cpp')
+OBJ := $(SRC:src/%.cpp=build/%.o)
 
 all: $(BIN)
 
 $(BIN): $(OBJ)
-	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+	$(CXX) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 # -MMD -MP: track header dependencies so editing a .h rebuilds what uses it.
-build/%.o: src/%.c makefile
+build/%.o: src/%.cpp makefile
 	@mkdir -p $(@D)
-	$(CC) -std=c11 $(WARN) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c -o $@ $<
+	$(CXX) -std=c++20 $(WARN) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c -o $@ $<
 
 # Words after "test" (update, cli, lex/basic) go to the test runner, not to make.
 ifeq (test,$(firstword $(MAKECMDGOALS)))
