@@ -1,67 +1,51 @@
-#ifndef LUMA_AST_H
-#define LUMA_AST_H
+#pragma once
 
-#include <stddef.h>
+#include <memory>
 
 #include "lexer/token.h"
 
-// Growable array of node pointers. A zeroed List is empty.
-typedef struct {
-    void **items;
-    int len, cap;
-} List;
-
-void list_push(List *list, void *item);
-
-void *ast_new(size_t size);
-#define NEW(T) ((T *) ast_new(sizeof(T)))
-
-// A heap copy of tok, for Lists of names (imports, exports).
-Token *ast_token(Token tok);
+namespace luma {
 
 // Types
 
-typedef enum {
-    TYPE_INT,
-    TYPE_CHAR,
-    TYPE_BOOL,
-    TYPE_NAMED,     // Point, m.Point
-    TYPE_POINTER,   // @T
-    TYPE_ARRAY,     // [N]T
-    TYPE_SLICE      // []T
-} TypeSpecKind;
-
-typedef struct TypeSpec TypeSpec;
+enum class TypeSpecKind {
+    Int,
+    Char,
+    Bool,
+    Named,      // Point, m.Point
+    Pointer,    // @T
+    Array,      // [N]T
+    Slice       // []T
+};
 
 struct TypeSpec {
     TypeSpecKind kind;
-    Token tok;          // first token
-    TypeSpec *elem;     // POINTER, ARRAY, SLICE
-    Token size;         // ARRAY
-    Token module;       // NAMED: len 0 without a module prefix
-    Token name;         // NAMED
+    Token tok {};                       // first token
+    std::unique_ptr<TypeSpec> elem {};  // Pointer, Array, Slice
+    Token size {};                      // Array
+    Token module {};                    // Named: empty text without a module prefix
+    Token name {};                      // Named
 };
 
 // Expressions
 
-typedef enum {
-    EXPR_INT,
-    EXPR_CHAR,
-    EXPR_STRING,
-    EXPR_BOOL,          // true, false
-    EXPR_NULL,
-    EXPR_NAME,
-    EXPR_UNARY,         // @ & - ! ~
-    EXPR_BINARY
-} ExprKind;
-
-typedef struct Expr Expr;
+enum class ExprKind {
+    Int,
+    Char,
+    String,
+    Bool,       // true, false
+    Null,
+    Name,
+    Unary,      // @ & - ! ~
+    Binary
+};
 
 struct Expr {
     ExprKind kind;
-    Token tok;          // the literal or name; the operator for UNARY and BINARY
-    Expr *operand;      // UNARY
-    Expr *left, *right; // BINARY
+    Token tok {};                       // the literal or name; the operator for Unary and Binary
+    std::unique_ptr<Expr> operand {};   // Unary
+    std::unique_ptr<Expr> left {};      // Binary
+    std::unique_ptr<Expr> right {};     // Binary
 };
 
-#endif
+}  // namespace luma
