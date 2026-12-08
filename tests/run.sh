@@ -10,11 +10,10 @@
 #   // expect:                    expected stdout+stderr, one "// " line each, to end of file
 #   // 2:15: error: expected ';' after declaration
 #
-#   tests/run.sh                 run all tests          (make test)
-#   tests/run.sh lex             run one folder         (make test lex)
-#   tests/run.sh lex/basic     run one test           (make test lex/basic)
+#   tests/run.sh                 run all tests (also: ctest --test-dir build)
+#   tests/run.sh lex             run one folder
+#   tests/run.sh lex/basic       run one test
 #   tests/run.sh update [...]    rewrite exit/expect from current output, then review with git diff
-#                                                       (make test update, make test update lex)
 
 cd "$(dirname "$0")/.." || exit 1
 LUMA=${LUMA:-build/luma}
