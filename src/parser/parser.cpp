@@ -149,6 +149,45 @@ private:
         }
     }
 
+    std::unique_ptr<Expr> parse_postfix() {
+        auto left = parse_primary();
+
+        while (true) {
+            Token tok = peek();
+            std::unique_ptr<Expr> expr;
+
+            if (match(TokenKind::LParen)) {
+                expr = make_expr(ExprKind::Call, tok);
+                if (!check(TokenKind::RParen)) {
+                    do {
+                        expr->args.push_back(parse_expr());
+                    } while (match(TokenKind::Comma));
+                }
+                expect(TokenKind::RParen, "after arguments");
+            } else if (match(TokenKind::LBracket)) {
+                auto start = check(TokenKind::DotDot) ? nullptr : parse_expr();
+                if (match(TokenKind::DotDot)) {
+                    expr = make_expr(ExprKind::Slice, tok);
+                    expr->start = std::move(start);
+                    if (!check(TokenKind::RBracket)) expr->end = parse_expr();
+                } else {
+                    expr = make_expr(ExprKind::Index, tok);
+                    expr->right = std::move(start);
+                }
+                expect(TokenKind::RBracket, "after index");
+            } else if (match(TokenKind::Dot)) {
+                expr = make_expr(ExprKind::Member, expect(TokenKind::Ident, "after '.'"));
+            } else {
+                break;
+            }
+
+            expr->left = std::move(left);
+            left = std::move(expr);
+        }
+
+        return left;
+    }
+
     std::unique_ptr<Expr> parse_unary() {
         Token tok = peek();
 
@@ -164,7 +203,7 @@ private:
                 return expr;
             }
             default:
-                return parse_primary();
+                return parse_postfix();
         }
     }
 

@@ -38,15 +38,22 @@ enum class ExprKind {
     Null,
     Name,
     Unary,      // @ & - ! ~
-    Binary
+    Binary,
+    Call,       // f(x)
+    Index,      // a[i]
+    Slice,      // a[i..j]
+    Member      // p.x
 };
 
 struct Expr {
     ExprKind kind;
-    Token tok {};                       // the literal or name; the operator for Unary and Binary
-    std::unique_ptr<Expr> operand {};   // Unary
-    std::unique_ptr<Expr> left {};      // Binary
-    std::unique_ptr<Expr> right {};     // Binary
+    Token tok {};                                   // literal, name, operator, bracket, or Member's name
+    std::unique_ptr<Expr> operand {};               // Unary
+    std::unique_ptr<Expr> left {};                  // Binary; the target for Call, Index, Slice, Member
+    std::unique_ptr<Expr> right {};                 // Binary, Index
+    std::vector<std::unique_ptr<Expr>> args {};     // Call
+    std::unique_ptr<Expr> start {};                 // Slice, nullptr in a[..j]
+    std::unique_ptr<Expr> end {};                   // Slice, nullptr in a[i..]
 };
 
 // Declarations
