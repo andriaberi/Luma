@@ -1,0 +1,74 @@
+int a = f();
+int b = f(x, y + 1)(z);
+int c = a[i];
+int d = a[i..j];
+int e = a[..j];
+int f = a[i..];
+int g = a[..];
+int h = m.p.x;
+int k = -a.b[i].c;
+int l = @p.x;
+
+// args: {file} -d ast
+// expect:
+// VarDecl int
+//   a
+//     Call
+//       Name f
+// VarDecl int
+//   b
+//     Call
+//       Call
+//         Name f
+//         Name x
+//         Binary +
+//           Name y
+//           Int 1
+//       Name z
+// VarDecl int
+//   c
+//     Index
+//       Name a
+//       Name i
+// VarDecl int
+//   d
+//     Slice
+//       Name a
+//       Name i
+//       Name j
+// VarDecl int
+//   e
+//     Slice
+//       Name a
+//       None
+//       Name j
+// VarDecl int
+//   f
+//     Slice
+//       Name a
+//       Name i
+//       None
+// VarDecl int
+//   g
+//     Slice
+//       Name a
+//       None
+//       None
+// VarDecl int
+//   h
+//     Member x
+//       Member p
+//         Name m
+// VarDecl int
+//   k
+//     Unary -
+//       Member c
+//         Index
+//           Member b
+//             Name a
+//           Name i
+// VarDecl int
+//   l
+//     Unary @
+//       Member x
+//         Name p

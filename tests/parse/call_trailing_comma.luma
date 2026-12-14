@@ -1,0 +1,8 @@
+int x = f(a,);
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/call_trailing_comma.luma:1:13: error: expected expression, found ')'
+//     int x = f(a,);
+//                 ^
