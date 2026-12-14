@@ -1,3 +1,5 @@
+#include "parser/parser.h"
+
 #include <format>
 #include <memory>
 #include <string_view>
@@ -197,10 +199,42 @@ private:
 
     std::unique_ptr<Expr> parse_expr() { return parse_binary(1); }
 
+    // Declarations
+
+    VarDecl parse_var_decl() {
+        Token tok = peek();
+        bool is_const = match(TokenKind::Const);
+        VarDecl decl { .tok = tok, .is_const = is_const, .type = parse_type() };
+
+        do {
+            if (!check(TokenKind::Ident)) error_expected("variable name");
+            decl.names.push_back(advance());
+            decl.inits.push_back(match(TokenKind::Assign) ? parse_expr() : nullptr);
+        } while (match(TokenKind::Comma));
+
+        expect(TokenKind::Semicolon, "after declaration");
+
+        return decl;
+    }
+
+public:
+    // Program
+
+    std::vector<VarDecl> parse_program() {
+        std::vector<VarDecl> decls;
+        while (!check(TokenKind::Eof)) decls.push_back(parse_var_decl());
+        return decls;
+    }
+
+private:
     std::vector<Token> toks_;
     size_t pos_ = 0;
 };
 
 }  // namespace
+
+std::vector<VarDecl> parse(const Source &src) {
+    return Parser(src).parse_program();
+}
 
 }  // namespace luma

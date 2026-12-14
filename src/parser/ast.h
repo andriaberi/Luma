@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <vector>
 
 #include "lexer/token.h"
 
@@ -46,6 +47,16 @@ struct Expr {
     std::unique_ptr<Expr> operand {};   // Unary
     std::unique_ptr<Expr> left {};      // Binary
     std::unique_ptr<Expr> right {};     // Binary
+};
+
+// Declarations
+
+struct VarDecl {
+    Token tok {};                                   // 'const' or the type's first token
+    bool is_const = false;
+    std::unique_ptr<TypeSpec> type {};
+    std::vector<Token> names {};
+    std::vector<std::unique_ptr<Expr>> inits {};    // one per name, nullptr without an initializer
 };
 
 }  // namespace luma
