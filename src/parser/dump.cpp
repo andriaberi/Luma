@@ -30,6 +30,10 @@ std::string_view expr_kind_name(ExprKind kind) {
         case ExprKind::Name:   return "Name";
         case ExprKind::Unary:  return "Unary";
         case ExprKind::Binary: return "Binary";
+        case ExprKind::Call:   return "Call";
+        case ExprKind::Index:  return "Index";
+        case ExprKind::Slice:  return "Slice";
+        case ExprKind::Member: return "Member";
     }
     return "?";
 }
@@ -40,11 +44,26 @@ void print_line(int depth, std::string_view text) {
 }
 
 void dump_expr(const Expr &expr, int depth) {
-    print_line(depth, std::string(expr_kind_name(expr.kind)) + " " + std::string(expr.tok.text));
+    std::string line(expr_kind_name(expr.kind));
+    bool bracket = expr.kind == ExprKind::Call || expr.kind == ExprKind::Index || expr.kind == ExprKind::Slice;
+    if (!bracket) line += " " + std::string(expr.tok.text);
+    print_line(depth, line);
 
     if (expr.operand) dump_expr(*expr.operand, depth + 1);
     if (expr.left) dump_expr(*expr.left, depth + 1);
     if (expr.right) dump_expr(*expr.right, depth + 1);
+    for (const auto &arg : expr.args) dump_expr(*arg, depth + 1);
+
+    // Missing bounds still get a line, so a[..j] and a[i..] print differently.
+    if (expr.kind == ExprKind::Slice) {
+        for (const auto *bound : { expr.start.get(), expr.end.get() }) {
+            if (bound) {
+                dump_expr(*bound, depth + 1);
+            } else {
+                print_line(depth + 1, "None");
+            }
+        }
+    }
 }
 
 }  // namespace
