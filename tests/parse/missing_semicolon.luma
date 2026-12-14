@@ -1,0 +1,9 @@
+int x = 1
+int y;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_semicolon.luma:1:10: error: expected ';' after declaration
+//     int x = 1
+//              ^

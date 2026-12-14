@@ -1,0 +1,47 @@
+int x;
+int i = 0, j = i + 1;
+const []char name = "Alex";
+@[4]m.Point p, q = null;
+bool b = !true || x < 3 && 'c' == 'd';
+int y = -(1 + 2) * 3 % 4;
+
+// args: {file} -d ast
+// expect:
+// VarDecl int
+//   x
+// VarDecl int
+//   i
+//     Int 0
+//   j
+//     Binary +
+//       Name i
+//       Int 1
+// VarDecl const []char
+//   name
+//     String "Alex"
+// VarDecl @[4]m.Point
+//   p
+//   q
+//     Null null
+// VarDecl bool
+//   b
+//     Binary ||
+//       Unary !
+//         Bool true
+//       Binary &&
+//         Binary <
+//           Name x
+//           Int 3
+//         Binary ==
+//           Char 'c'
+//           Char 'd'
+// VarDecl int
+//   y
+//     Binary %
+//       Binary *
+//         Unary -
+//           Binary +
+//             Int 1
+//             Int 2
+//         Int 3
+//       Int 4

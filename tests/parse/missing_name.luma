@@ -1,0 +1,8 @@
+int = 5;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_name.luma:1:5: error: expected variable name, found '='
+//     int = 5;
+//         ^

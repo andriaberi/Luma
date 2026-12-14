@@ -1,0 +1,8 @@
+int x = 1 + ;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_expr.luma:1:13: error: expected expression, found ';'
+//     int x = 1 + ;
+//                 ^

@@ -1,0 +1,8 @@
+const = 1;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_type.luma:1:7: error: expected type, found '='
+//     const = 1;
+//           ^
