@@ -1,0 +1,8 @@
+int a = in[p]();
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/empty_in_with_path.luma:1:15: error: expected expression, found ')'
+//     int a = in[p]();
+//                   ^

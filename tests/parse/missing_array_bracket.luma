@@ -1,0 +1,8 @@
+int x = [1, 2;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_array_bracket.luma:1:14: error: expected ']' after elements
+//     int x = [1, 2;
+//                  ^

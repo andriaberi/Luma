@@ -1,0 +1,8 @@
+int a = [1, 2,];
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/array_trailing_comma.luma:1:15: error: expected expression, found ']'
+//     int a = [1, 2,];
+//                   ^

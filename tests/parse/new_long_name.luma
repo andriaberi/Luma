@@ -1,0 +1,11 @@
+int a = new a.b.c.d;
+
+// args: {file} -d ast
+// expect:
+// VarDecl int
+//   a
+//     Member d
+//       New
+//         Member c
+//           Member b
+//             Name a

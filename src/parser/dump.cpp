@@ -36,7 +36,7 @@ void print_line(int depth, std::string_view text) {
 
 void dump_expr(const Expr &expr, int depth);
 
-// An optional child still gets a line, so a[..j] and a[i..] print differently.
+// An optional child still gets a line, so a[..j] and a[i..], or in(a) and in[p](a), print differently.
 void dump_optional(const Expr *expr, int depth) {
     if (expr) {
         dump_expr(*expr, depth);
@@ -87,6 +87,33 @@ void dump_expr(const Expr &expr, int depth) {
             line("Member", e.name.text);
             child(e.target);
         },
+        [&](const ArrayLit &e) {
+            line("ArrayLit");
+            for (const auto &elem : e.elems) child(elem);
+        },
+        [&](const StructLit &e) {
+            std::string path;
+            for (const Token &tok : e.path) path += (path.empty() ? "" : ".") + std::string(tok.text);
+            line("StructLit", path);
+            for (size_t i = 0; i < e.fields.size(); i++) {
+                print_line(depth + 1, e.fields[i].text);
+                dump_expr(*e.values[i], depth + 2);
+            }
+        },
+        [&](const NewArray &e) {
+            line("New", "[]" + type_str(*e.elem));
+            child(e.count);
+        },
+        [&](const NewValue &e) {
+            line("New");
+            child(e.value);
+        },
+        [&](const InExpr &e) {
+            line("In");
+            child(e.path);
+            for (const auto &target : e.targets) child(target);
+        },
+        [&](const Discard &e) { line("Discard", e.tok.text); },
     }, expr.node);
 }
 

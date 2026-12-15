@@ -1,0 +1,8 @@
+int x = Point { x: 1;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_struct_brace.luma:1:21: error: expected '}' after fields
+//     int x = Point { x: 1;
+//                         ^

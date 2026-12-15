@@ -1,0 +1,8 @@
+int x = in(a;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_in_close.luma:1:13: error: expected ')' after targets
+//     int x = in(a;
+//                 ^

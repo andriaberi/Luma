@@ -3,6 +3,7 @@
 #include <format>
 #include <memory>
 #include <string_view>
+#include <variant>
 #include <vector>
 
 #include "lexer/lexer.h"
@@ -117,6 +118,95 @@ private:
         return std::make_unique<Expr>(Expr { std::move(node) });
     }
 
+    // At least one element: [] has no type to take, so it is an error (§5.2).
+    std::unique_ptr<Expr> parse_array_lit() {
+        Token tok = advance();
+
+        ArrayLit lit { tok, {} };
+        do {
+            lit.elems.push_back(parse_expr());
+        } while (match(TokenKind::Comma));
+
+        expect(TokenKind::RBracket, "after elements");
+        return make_expr(std::move(lit));
+    }
+
+    // Rule 3: up to three dot-separated names followed by '{' are a structure literal's type.
+    // Otherwise only the first name is taken, and parse_postfix reads the dots as member accesses.
+    std::unique_ptr<Expr> parse_name_or_struct_lit() {
+        size_t n = 1;
+        while (n < 3 && check_at(2 * n - 1, TokenKind::Dot) && check_at(2 * n, TokenKind::Ident)) n++;
+        if (!check_at(2 * n - 1, TokenKind::LBrace)) return make_expr(Name { advance() });
+
+        StructLit lit;
+        for (size_t i = 0; i < n; i++) {
+            if (i > 0) advance();  // '.'
+            lit.path.push_back(advance());
+        }
+        advance();  // '{'
+
+        // Point {} is valid: omitted fields take their defaults.
+        if (!check(TokenKind::RBrace)) {
+            do {
+                if (!check(TokenKind::Ident)) error_expected("field name");
+                lit.fields.push_back(advance());
+                expect(TokenKind::Colon, "after field name");
+                lit.values.push_back(parse_expr());
+            } while (match(TokenKind::Comma));
+        }
+
+        expect(TokenKind::RBrace, "after fields");
+        return make_expr(std::move(lit));
+    }
+
+    // new [n]T, or new followed by a structure or variant: new Point { x: 1 }, new Color.Red.
+    std::unique_ptr<Expr> parse_new() {
+        Token tok = advance();
+
+        if (match(TokenKind::LBracket)) {
+            auto count = parse_expr();
+            expect(TokenKind::RBracket, "after array size");
+            return make_expr(NewArray { tok, std::move(count), parse_type() });
+        }
+
+        if (check(TokenKind::Ident)) {
+            auto value = parse_name_or_struct_lit();
+            // Without a body the dots are still part of the name, not member accesses on the new pointer:
+            // new Color.Red, new m.Expr.Leaf. After a body, as in new Point {}.x, they are left to parse_postfix.
+            if (std::holds_alternative<Name>(value->node)) {
+                for (int i = 0; i < 2 && match(TokenKind::Dot); i++) {
+                    value = make_expr(MemberExpr { std::move(value), expect(TokenKind::Ident, "after '.'") });
+                }
+            }
+            return make_expr(NewValue { tok, std::move(value) });
+        }
+
+        error_expected("'[' or type name");
+    }
+
+    std::unique_ptr<Expr> parse_in() {
+        Token tok = advance();
+
+        InExpr expr { tok, nullptr, {} };
+        if (match(TokenKind::LBracket)) {
+            expr.path = parse_expr();
+            expect(TokenKind::RBracket, "after path");
+        }
+
+        expect(TokenKind::LParen, "after 'in'");
+        do {
+            // Rule 8: '_' skips a word, and is accepted only here, not by parse_expr.
+            if (check(TokenKind::Underscore)) {
+                expr.targets.push_back(make_expr(Discard { advance() }));
+            } else {
+                expr.targets.push_back(parse_expr());
+            }
+        } while (match(TokenKind::Comma));
+        expect(TokenKind::RParen, "after targets");
+
+        return make_expr(std::move(expr));
+    }
+
     std::unique_ptr<Expr> parse_primary() {
         Token tok = peek();
 
@@ -127,7 +217,10 @@ private:
             case TokenKind::True:
             case TokenKind::False:     advance(); return make_expr(BoolLit { tok });
             case TokenKind::Null:      advance(); return make_expr(NullLit { tok });
-            case TokenKind::Ident:     advance(); return make_expr(Name { tok });
+            case TokenKind::LBracket:             return parse_array_lit();
+            case TokenKind::Ident:                return parse_name_or_struct_lit();
+            case TokenKind::New:                  return parse_new();
+            case TokenKind::In:                   return parse_in();
             case TokenKind::LParen: {
                 advance();
                 auto expr = parse_expr();

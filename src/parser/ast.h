@@ -102,9 +102,41 @@ struct MemberExpr {
     Token name;
 };
 
+struct ArrayLit {
+    Token tok;  // '['
+    std::vector<std::unique_ptr<Expr>> elems;
+};
+
+struct StructLit {
+    std::vector<Token> path;                    // Point; m.Expr.Num
+    std::vector<Token> fields;
+    std::vector<std::unique_ptr<Expr>> values;  // one per field
+};
+
+struct NewArray {
+    Token tok;  // 'new'
+    std::unique_ptr<Expr> count;
+    std::unique_ptr<TypeSpec> elem;
+};
+
+struct NewValue {
+    Token tok;                    // 'new'
+    std::unique_ptr<Expr> value;  // a StructLit, or a variant without fields such as Color.Red
+};
+
+struct InExpr {
+    Token tok;                   // 'in'
+    std::unique_ptr<Expr> path;  // nullptr for standard input
+    std::vector<std::unique_ptr<Expr>> targets;
+};
+
+struct Discard {
+    Token tok;  // '_', only as a target of InExpr
+};
+
 struct Expr {
     std::variant<IntLit, CharLit, StringLit, BoolLit, NullLit, Name, UnaryExpr, BinaryExpr, CallExpr, IndexExpr,
-                 SliceExpr, MemberExpr>
+                 SliceExpr, MemberExpr, ArrayLit, StructLit, NewArray, NewValue, InExpr, Discard>
         node;
 };
 

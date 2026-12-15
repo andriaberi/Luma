@@ -1,0 +1,8 @@
+int x = new [4];
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_new_type.luma:1:16: error: expected type, found ';'
+//     int x = new [4];
+//                    ^

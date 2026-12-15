@@ -1,0 +1,8 @@
+int x = Point { 1 };
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_field_name.luma:1:17: error: expected field name, found '1'
+//     int x = Point { 1 };
+//                     ^

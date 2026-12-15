@@ -1,0 +1,8 @@
+int x = new [4 int;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_new_bracket.luma:1:15: error: expected ']' after array size
+//     int x = new [4 int;
+//                   ^

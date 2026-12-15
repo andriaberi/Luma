@@ -1,0 +1,8 @@
+int a = Point { x: 1, };
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/struct_trailing_comma.luma:1:23: error: expected field name, found '}'
+//     int a = Point { x: 1, };
+//                           ^

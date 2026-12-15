@@ -1,0 +1,8 @@
+int x = _;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/discard_outside_in.luma:1:9: error: expected expression, found '_'
+//     int x = _;
+//             ^

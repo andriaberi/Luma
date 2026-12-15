@@ -1,0 +1,8 @@
+int x = Point { x 1 };
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_field_colon.luma:1:18: error: expected ':' after field name
+//     int x = Point { x 1 };
+//                      ^

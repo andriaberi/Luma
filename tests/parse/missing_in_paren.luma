@@ -1,0 +1,8 @@
+int x = in a;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_in_paren.luma:1:11: error: expected '(' after 'in'
+//     int x = in a;
+//               ^

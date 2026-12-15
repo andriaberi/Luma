@@ -1,0 +1,113 @@
+int a = [1, 2, 3];
+int b = [x + 1];
+int c = Point { x: 1, y: 2 };
+int d = m.Point {};
+int e = m.Expr.Num { value: 5 };
+int f = Point { x: 1 }.x;
+int g = m.Point;
+int h = new [n + 1]int;
+int i = new [4][]char;
+int j = new Point { x: 1 };
+int k = new Color.Red;
+int l = new m.Expr.Num { value: 1 };
+int n = in(a, _, b[i]);
+int o = in[path](c);
+int p = in(a) == 1;
+int q = [Point { x: 1 }, p][0];
+
+// args: {file} -d ast
+// expect:
+// VarDecl int
+//   a
+//     ArrayLit
+//       Int 1
+//       Int 2
+//       Int 3
+// VarDecl int
+//   b
+//     ArrayLit
+//       Binary +
+//         Name x
+//         Int 1
+// VarDecl int
+//   c
+//     StructLit Point
+//       x
+//         Int 1
+//       y
+//         Int 2
+// VarDecl int
+//   d
+//     StructLit m.Point
+// VarDecl int
+//   e
+//     StructLit m.Expr.Num
+//       value
+//         Int 5
+// VarDecl int
+//   f
+//     Member x
+//       StructLit Point
+//         x
+//           Int 1
+// VarDecl int
+//   g
+//     Member Point
+//       Name m
+// VarDecl int
+//   h
+//     New []int
+//       Binary +
+//         Name n
+//         Int 1
+// VarDecl int
+//   i
+//     New [][]char
+//       Int 4
+// VarDecl int
+//   j
+//     New
+//       StructLit Point
+//         x
+//           Int 1
+// VarDecl int
+//   k
+//     New
+//       Member Red
+//         Name Color
+// VarDecl int
+//   l
+//     New
+//       StructLit m.Expr.Num
+//         value
+//           Int 1
+// VarDecl int
+//   n
+//     In
+//       None
+//       Name a
+//       Discard _
+//       Index
+//         Name b
+//         Name i
+// VarDecl int
+//   o
+//     In
+//       Name path
+//       Name c
+// VarDecl int
+//   p
+//     Binary ==
+//       In
+//         None
+//         Name a
+//       Int 1
+// VarDecl int
+//   q
+//     Index
+//       ArrayLit
+//         StructLit Point
+//           x
+//             Int 1
+//         Name p
+//       Int 0

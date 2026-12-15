@@ -1,0 +1,8 @@
+int x = new 5;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/bad_new_operand.luma:1:13: error: expected '[' or type name, found '5'
+//     int x = new 5;
+//                 ^
