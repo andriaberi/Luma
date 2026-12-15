@@ -1,10 +1,10 @@
 # Luma Language Specification — Core
 
-**Version:** 0.1.0 · **File extension:** `.luma`
+**Version:** 0.2.0 · **File extension:** `.luma`
 
 Luma is a small systems language designed to be implemented, including in itself. It has:
 
-- Three primitive types: `int` (32-bit signed), `char` (8-bit, 0 to 255), and `bool`.
+- Four primitive types: `int` (32-bit signed), `long` (64-bit signed), `char` (8-bit, 0 to 255), and `bool`.
 - Fixed-size arrays, slices, structures, and tagged unions (enums) with pattern matching.
 - A conditional, `when`, usable as a statement or an expression, and one loop statement, `loop`.
 - Explicit pointers, including pointer arithmetic, and manual memory management with no hidden allocation.
@@ -64,7 +64,7 @@ Identifiers are case-sensitive. A lone `_` is not an identifier but a separate t
 
 ### 2.3 Keywords
 ```text
-int       char       bool
+int       long       char       bool
 const     struct     enum
 fn        return
 when      loop
@@ -79,7 +79,7 @@ true      false      null
 
 ### 2.4 Literals
 ```ebnf
-integer_lit = digit { digit } | "0x" hex_digit { hex_digit } ;
+integer_lit = ( digit { digit } | "0x" hex_digit { hex_digit } ) [ "L" ] ;
 hex_digit   = digit | "a" … "f" | "A" … "F" ;
 char_lit    = "'" ( char | escape ) "'" ;
 string_lit  = "\\"" { char | escape | interpolation } "\\"" ;
@@ -89,13 +89,15 @@ interpolation = "${" expression "}" ;   (* only in an out or err text, §10.5 *)
 | Kind | Examples | Type |
 |---|---|---|
 | Integer | `0`, `42`, `0xFF` | `int` |
+| Long integer | `0L`, `5000000000L`, `0xFFL` | `long` |
 | Character | `'A'`, `'\n'`, `'\xFF'` | `char` |
 | Boolean | `true`, `false` | `bool` |
 | Null | `null` | Any pointer or slice ([§5.11](#511-conversions)) |
 | String | `"Hello"`, `"Hi\n"` | `[]char` |
 
-- A decimal literal must not exceed `2147483647`. The one exception is `2147483648`, which may appear directly after a unary `-`, or after the `-` of a `when` pattern ([§7.4](#74-when-with-a-subject)), and then denotes `-2147483648`.
-- A hexadecimal literal may be up to `0xFFFFFFFF` and denotes the `int` with that 32-bit pattern: `0xFFFFFFFF` is `-1`.
+- A decimal literal without `L` must not exceed `2147483647`. The one exception is `2147483648`, which may appear directly after a unary `-`, and then denotes `-2147483648`.
+- A hexadecimal literal without `L` may be up to `0xFFFFFFFF` and denotes the `int` with that 32-bit pattern: `0xFFFFFFFF` is `-1`.
+- The suffix `L` follows the digits directly and makes the literal a `long`. A decimal `long` literal must not exceed `9223372036854775807`; `9223372036854775808L` is allowed only where `2147483648` is, and denotes `-9223372036854775808`. A hexadecimal `long` literal may be up to `0xFFFFFFFFFFFFFFFFL` and denotes the `long` with that 64-bit pattern.
 - In a character literal, `char` is one printable ASCII character (codes 32 to 126) other than `'` and `\\`. The literal's value is the character's code, or the escape's value; `'\xFF'` is the byte `FF`.
 - In a string literal, `char` is any source character other than a newline, `\\`, or `"`. The string holds one element per byte of its UTF-8 encoding and has no terminator.
 - In a string, `$` begins an interpolation ([§10.5](#105-output)); a `$` not followed by `{` is an ordinary character, and `\\$` is always a literal `$`.
@@ -143,21 +145,21 @@ declarator    = identifier [ "=" expression ] ;
 function_decl = "fn" identifier "(" [ param { "," param } ] ")" [ "->" type ] block ;
 param         = type identifier ;
 struct_decl   = "struct" identifier "{" { field_decl } "}" ;
-enum_decl     = "enum" identifier "{" variant { [ "," ] variant } [ "," ] "}" ;
+enum_decl     = "enum" identifier "{" variant { "," variant } [ "," ] "}" ;
 variant       = identifier [ "{" { field_decl } "}" ] ;
 field_decl    = type declarator { "," declarator } ";" ;
 ```
 
-- A variant without fields must be followed by a comma unless it is the last variant. Any other comma after a variant is optional.
+- Variants are separated by commas, and a trailing comma is optional.
 - Each parameter has its own type: `fn add(int a, b)` is a syntax error.
 
 ### 3.2 Types
 ```ebnf
-type      = { "@" | "[" [ integer_lit ] "]" } base_type ;
-base_type = "int" | "char" | "bool" | identifier [ "." identifier ] ;
+type      = { "@" | "[" [ expression ] "]" } base_type ;
+base_type = "int" | "long" | "char" | "bool" | identifier [ "." identifier ] ;
 ```
 
-Prefixes read left to right: `[4]int` is an array of four ints, `[]@Node` a slice of pointers to `Node`, `@[]char` a pointer to a slice of chars. In `[]N`, `N` is a positive integer literal. `m.Point` names the structure `Point` exported by the imported module `m`.
+Prefixes read left to right: `[4]int` is an array of four ints, `[]@Node` a slice of pointers to `Node`, `@[]char` a pointer to a slice of chars. In `[N]T`, `N` is an integer constant expression ([§6.2](#62-constants)) with a positive value, such as `100`, `N`, or `m.N * 2 + 1`. `m.Point` names the structure `Point` exported by the imported module `m`.
 
 ### 3.3 Statements
 ```ebnf
@@ -182,7 +184,7 @@ when_stmt      = "when" ( "{" cond_arm { cond_arm } "}"
                | "[" expression "]" "{" subject_arm { subject_arm } "}" ) ;
 cond_arm       = ( expression | "_" ) "=>" statement ;
 subject_arm    = ( pattern { "," pattern } | "_" ) "=>" statement ;
-pattern        = [ "-" ] ( integer_lit | char_lit ) | identifier [ identifier ] ;
+pattern        = expression [ identifier ] ;
 loop_stmt      = "loop" [ identifier ] ( block | "[" loop_config "]" block ) ;
 loop_config    = expression                         (* condition *)
                | "int" identifier "=" expression ".." expression   (* range *)
@@ -231,7 +233,7 @@ subject_value_arm = ( pattern { "," pattern } | "_" ) "=>" expression ";" ;
 
 The grammar is decided by tokens alone, using these rules:
 
-1. **Declarations.** A statement is a declaration if it begins with `const`, `int`, `char`, `bool`, or `[`; or with a type name followed by an identifier; or with one or more `@` followed by either of those. A type name is `identifier` or `identifier . identifier`. So `Point p;`, `m.Point p;`, and `@@Node n;` are declarations, while `p = q;` and `@p = 5;` are not. The same test decides whether a three-part loop's setup is a declaration.
+1. **Declarations.** A statement is a declaration if it begins with `const`, `int`, `long`, `char`, `bool`, or `[`; or with a type name followed by an identifier; or with one or more `@` followed by either of those. A type name is `identifier` or `identifier . identifier`. So `Point p;`, `m.Point p;`, and `@@Node n;` are declarations, while `p = q;` and `@p = 5;` are not. The same test decides whether a three-part loop's setup is a declaration.
 2. **`when` statements and expressions.** A `when` at the start of a statement is a `when` statement; anywhere else it is a `when` expression. A single-condition `when` requires `[` expression `] =>`, while subject matching requires `[` expression `] {`.
 3. **Structure literals.** Where a primary begins with an identifier, the parser reads up to three dot-separated identifiers. If the next token is `{`, they are the `qualified` name of a structure literal; otherwise the dots are member accesses. A `when` subject is delimited by `[` and `]`, so structure literals inside it require no special exception.
 4. **Loop configurations.** For a bracketed loop, the parser reads the first part of the configuration. If `..` follows, the loop is a range; the first part must then be `int name = start`. If `;` follows, the loop is three-part, and the configuration must contain exactly two `;` at its top level. If `]` follows, the first part is a condition and must be an expression. An unconditional loop omits brackets entirely; `loop []` is invalid. A configuration with exactly one top-level `;` (two parts) is a compile-time error.
@@ -262,10 +264,11 @@ Because bitwise operators bind tighter than comparisons, `flags & MASK == 0` mea
 | Type | Size | Values |
 |---|---|---|
 | `int` | 4 bytes | -2147483648 to 2147483647, two's complement |
+| `long` | 8 bytes | -9223372036854775808 to 9223372036854775807, two's complement |
 | `char` | 1 byte | 0 to 255 |
 | `bool` | 1 byte | `true`, `false` |
 
-`char` is a number: it takes part in arithmetic and comparisons, converted to `int` first. It prints as its character, and strings are slices of it. `bool` is not a number: conditions, `!`, `&&`, and `||` require a `bool`. To test a number, compare it: `n != 0`.
+`int`, `long`, and `char` are the **integer types**. `char` is a number: it takes part in arithmetic and comparisons like an `int` ([§8.1](#81-arithmetic)). It prints as its character, and strings are slices of it. `bool` is not a number: conditions, `!`, `&&`, and `||` require a `bool`. To test a number, compare it: `n != 0`.
 
 ### 5.2 Fixed-size arrays
 
@@ -334,7 +337,7 @@ enum Expr {
 - A variant without fields is written `Color.Red`. A variant with fields is built like a structure literal: `Expr.Num { value: 5 }`, where omitted fields take their defaults. From another module: `m.Expr.Num { value: 5 }`.
 - The default enum value is its first variant, with that variant's fields at their defaults.
 - Enums are values: assigning or passing one copies the variant and its fields. Its size is that of its largest variant plus a tag.
-- Enums cannot be compared. A `when` with the enum as its subject ([§7.4](#74-when-with-a-subject), [§8.5](#85-when-expressions)) is the only way to find the variant and read its fields.
+- An enum none of whose variants has fields supports `==` and `!=` against a value of the same enum: `color == Color.Red`. Other enums cannot be compared. A `when` with the enum as its subject ([§7.4](#74-when-with-a-subject), [§8.5](#85-when-expressions)) is the only way to read a variant's fields.
 
 ### 5.9 Recursive types
 
@@ -379,10 +382,13 @@ The type it is assigned to is its **expected type**. These conversions apply:
 |---|---|---|
 | `char` | `int` | The same number |
 | `int` | `char` | The low 8 bits |
+| `char`, `int` | `long` | The same number |
+| `long` | `int` | The low 32 bits |
+| `long` | `char` | The low 8 bits |
 | `[N]T` | `[]T` | A slice of the array's elements |
 | `null` | Any pointer or slice | A null pointer, or a null slice |
 
-- An integer literal, optionally negated, outside `0 .. 255` converted to `char` is a compile-time error: `char c = 300;` and `char d = -1;` are rejected. Other `int` values convert silently.
+- An integer literal, optionally negated, converted to a type it does not fit is a compile-time error: `char c = 300;`, `char d = -1;`, and `int n = 5000000000L;` are rejected. Other values convert silently.
 - A constant array never converts to a slice.
 - Conversions apply to **values**, not to what they refer to: `[]char` and `[]int`, `@char` and `@int`, and `[3]char` and `[3]int` never convert to each other. (An array **literal** is not converted; it is typed by its context, [§5.2](#52-fixed-size-arrays).)
 - `bool` never converts to or from a number.
@@ -392,6 +398,7 @@ The type it is assigned to is its **expected type**. These conversions apply:
 
 - their type, if they all have the same one;
 - `int`, if each is an `int` or a `char`;
+- `long`, if each has an integer type and at least one is a `long`;
 - `T`, if each is `null` or of one pointer or slice type `T`, and at least one is not `null`.
 
 Anything else is a compile-time error.
@@ -419,10 +426,21 @@ A `const` variable must have an initializer, and none of its storage can be modi
 
 Taking the address of a constant or of any part of one, converting a constant array to a slice, and sub-slicing a constant array are compile-time errors.
 
+**Named constants.** A `const int` or `const char` whose initializer is an integer constant expression is a **named constant**. It follows the usual scope rules ([§6.5](#65-scope-and-names)); an exported global one is written `m.N` in another module.
+
+An **integer constant expression** is built only from integer literals without `L`, character literals, named constants, parentheses, unary `-` and `\\~`, and the binary operators `+`, `-`, `*`, `/`, `%`, `&`, `|`, `^`, `<<`, and `>>`. It is evaluated at compile time with the rules of [§8](#8-expressions); overflow, division by zero, a shift count out of range, and named constants whose initializers depend on each other are compile-time errors.
+
+Array sizes, and the patterns of a `when` with an `int` or `char` subject ([§7.4](#74-when-with-a-subject)), are integer constant expressions.
+```luma
+const int N = 200000;
+const int M = N * 2;
+[M + 1]int a;
+```
+
 ### 6.3 Default values
 | Type | Default |
 |---|---|
-| `int`, `char` | `0` |
+| `int`, `long`, `char` | `0` |
 | `bool` | `false` |
 | Pointer, slice | `null` (a slice has length `0`) |
 | Fixed-size array | Every element at its default |
@@ -435,9 +453,10 @@ A top-level variable declaration declares globals, which live for the whole run.
 
 - An integer, character, string, or boolean literal; `null`; or a unary `-` applied to an integer literal.
 - A variant without fields, such as `Color.Red`.
+- An integer constant expression ([§6.2](#62-constants)).
 - A structure, variant, or array literal built only from constant expressions. An array literal here must initialize a fixed-size array, not a slice.
 
-Calls, variables, other operators, `when` expressions, `in`, and `new` are not constant expressions.
+Calls, variables other than named constants, other operators, `when` expressions, `in`, and `new` are not constant expressions.
 
 ### 6.5 Scope and names
 
@@ -462,11 +481,11 @@ fn add(int a, int b) -> int {
 
 ### 7.1 Assignment
 
-The left side of an assignment, `++`, `--`, `&`, `in`, or `delete` must be **assignable**: a variable, a field (`p.x`), an element (`a[i]`), or a dereference (`@p`), and not part of a constant's own storage. The elements a constant slice or pointer refers to are not part of it, so they may be assigned ([§6.2](#62-constants)). `.len` is never assignable.
+The left side of an assignment, `++`, `--`, `&`, `in`, or `delete` must be **assignable**: a variable, a field (`p.x`), an element (`a[i]`), a dereference (`@p`), or a binding's field when the `when` subject is assignable ([§7.4](#74-when-with-a-subject)), and not part of a constant's own storage. The elements a constant slice or pointer refers to are not part of it, so they may be assigned ([§6.2](#62-constants)). `.len` is never assignable.
 
 - `=` assigns as in [§5.11](#511-conversions).
-- `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`, and `>>=` require an `int` or `char` target. `+=` and `-=` also accept a pointer target with an `int` or `char` right side ([§5.10](#510-pointers)). `a op= b` computes `a op b` and assigns the result back.
-- `x++` and `x--` mean `x += 1` and `x -= 1`, and so apply to `int`, `char`, and pointers.
+- `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`, and `>>=` require a target of an integer type. `+=` and `-=` also accept a pointer target with an `int` or `char` right side ([§5.10](#510-pointers)). `a op= b` computes `a op b` and assigns the result back.
+- `x++` and `x--` mean `x += 1` and `x -= 1`, and so apply to the integer types and pointers.
 
 ### 7.2 `when` with conditions
 ```luma
@@ -494,10 +513,10 @@ when [line.len == 0] => {
 
 `when [subject] { ... }` evaluates the subject once and runs the first arm with a matching pattern. The subject is an `int`, a `char`, or an enum.
 
-**`int` and `char` subjects.** Each pattern is an integer or character literal, optionally preceded by `-`, and matches if it equals the subject. An arm may list several patterns, separated by commas.
+**`int` and `char` subjects.** Each pattern is an integer constant expression ([§6.2](#62-constants)), such as `'a'`, `-1`, `N`, or `N + 1`, and matches if its value equals the subject. An arm may list several patterns, separated by commas.
 
 - For a `char` subject, a pattern outside `0 .. 255` is a compile-time error.
-- A value may not appear twice in one `when`, in the same arm or in different arms. `'A'` and `65` are the same value.
+- A value may not appear twice in one `when`, in the same arm or in different arms. `'A'`, `65`, and `64 + 1` are the same value.
 ```luma
 when [ch] {
     'a', 'e', 'i', 'o', 'u' => vowels++;
@@ -506,9 +525,9 @@ when [ch] {
 }
 ```
 
-**Enum subjects.** Each pattern is the name of one of the subject's variants, written alone (`Num`, not `Expr.Num`).
+**Enum subjects.** Each pattern is the name of one of the subject's variants, written alone (`Num`, not `Expr.Num`). Only a variant name may be followed by a binding name.
 
-- An arm with a single variant that has fields may add a binding name. The binding is a new variable scoped to the arm, holding a copy of the variant's fields, accessed with `.`. Changing it does not change the subject. Its type has no name, so the binding is used only through its fields; it cannot be assigned, passed, or its address taken as a whole.
+- An arm with a single variant that has fields may add a binding name. The binding is a new name scoped to the arm for the variant's fields, accessed with `.`. If the subject is assignable ([§7.1](#71-assignment)), they are the subject's own fields: `n.value = 5;` changes the subject. Otherwise, such as for a constant or a call, the fields are read-only. Its type has no name, so the binding is used only through its fields; it cannot be assigned, passed, or its address taken as a whole.
 - An arm that lists several variants, or names a variant without fields, has no binding.
 - Each variant may be named at most once. The arms must name every variant or end with a `_` arm, and a `_` arm after arms that already name every variant is a compile-time error.
 ```luma
@@ -579,14 +598,14 @@ A one-condition `when` never terminates. The body of a function with a return ty
 
 ### 8.1 Arithmetic
 
-`+`, `-`, `*`, `/`, and `%` apply to `int` and `char`; a `char` operand is converted to `int`, and the result is an `int`. Arithmetic wraps on overflow (32-bit two's complement): negating `-2147483648` gives `-2147483648`. `+` and `-` with a pointer operand are pointer arithmetic ([§5.10](#510-pointers)).
+`+`, `-`, `*`, `/`, and `%` apply to the integer types. If either operand is a `long`, both are converted to `long` and the result is a `long`; otherwise both are converted to `int` and the result is an `int`. Arithmetic wraps on overflow, in two's complement at the result's width: negating `-2147483648` gives `-2147483648`. `+` and `-` with a pointer operand are pointer arithmetic ([§5.10](#510-pointers)).
 
 - Division truncates toward zero, and `%` has the sign of its left operand: `-7 / 2` is `-3` and `-7 % 2` is `-1`.
-- Division or remainder by zero is a runtime error, as is `-2147483648 / -1`; `-2147483648 % -1` is `0`.
+- Division or remainder by zero is a runtime error, as is dividing the smallest value of the result type by `-1` (`-2147483648 / -1`, `-9223372036854775808L / -1`); the matching `%` is `0`.
 
 ### 8.2 Bitwise operators
 
-`&`, `|`, `^`, `<<`, `>>`, and unary `\\~` apply to `int` and `char`, converting a `char` to `int` and producing an `int`. `>>` is an arithmetic shift that copies the sign bit, and `<<` discards bits shifted out. A shift count outside `0 .. 31` is a runtime error.
+`&`, `|`, `^`, `<<`, `>>`, and unary `\\~` apply to the integer types. `&`, `|`, and `^` convert their operands as in [§8.1](#81-arithmetic). A shift or `\\~` has the type of its left (or only) operand, or `int` if that is a `char`; a shift count may have any integer type. `>>` is an arithmetic shift that copies the sign bit, and `<<` discards bits shifted out. A shift count outside `0 .. 31`, or `0 .. 63` for a `long`, is a runtime error.
 
 ### 8.3 Logical operators
 
@@ -595,12 +614,13 @@ A one-condition `when` never terminates. The body of a function with a return ty
 ### 8.4 Comparisons
 | Operands | Operators |
 |---|---|
-| `int` and `char`, in any mix | `==` `!=` `<` `<=` `>` `>=` |
+| Integer types, in any mix | `==` `!=` `<` `<=` `>` `>=` |
 | `bool` | `==` `!=` |
+| An enum whose variants have no fields, and the same enum | `==` `!=` |
 | Pointers of the same type, or a pointer and `null` | `==` `!=` |
 | A slice and `null` | `==` `!=` |
 
-Arrays, structures, and enums cannot be compared. `s == null` is true when the slice's pointer is null. To test whether a slice is empty, use `s.len == 0`.
+Arrays, structures, and enums with fields cannot be compared. `s == null` is true when the slice's pointer is null. To test whether a slice is empty, use `s.len == 0`.
 
 ### 8.5 `when` expressions
 
@@ -619,7 +639,7 @@ int value = when [e] {
 ```
 
 - It takes the condition form or the subject form; the one-condition form is not an expression.
-- Each arm is `pattern => expression;`, with patterns, bindings, and `_` as in [§7.2](#72-when-with-conditions) and [§7.4](#74-when-with-a-subject). A binding is scoped to its arm's expression.
+- Each arm is `pattern => expression;`, with patterns, bindings, and `_` as in [§7.2](#72-when-with-conditions) and [§7.4](#74-when-with-a-subject). A binding is scoped to its arm's expression and refers to the subject's fields as in [§7.4](#74-when-with-a-subject).
 - It must be exhaustive: the condition form ends with a `_` arm, an enum subject names every variant or ends with `_`, and an `int` or `char` subject ends with `_`.
 - If the `when` has an expected type, each arm's expression is assigned to it ([§5.11](#511-conversions)), and that is the type of the `when`. Otherwise its type is the common type of its arms.
 - Only the chosen arm's expression is evaluated.
@@ -646,7 +666,7 @@ Local variables have automatic storage that becomes invalid when their block end
 
 ### 9.2 Dynamic allocation
 
-`new` allocates zero-initialized heap storage. It is the only construct that allocates.
+`new` allocates zero-initialized heap storage. The only other construct that allocates is `in` with a `[]char` destination ([§10.4](#104-input)).
 | Expression | Type | Allocates |
 |---|---|---|
 | `new Point { x: 1 }` | `@Point` | One structure, initialized like the literal |
@@ -661,7 +681,7 @@ Local variables have automatic storage that becomes invalid when their block end
 `delete x;` releases storage obtained from `new` and sets `x` to `null`. `x` must be assignable and be a pointer or slice.
 
 - Storage from `new` of a structure or variant is deleted through a pointer equal to the one `new` returned.
-- Storage from `new [n]T` is deleted through a slice whose pointer is the allocation's first element, of any length. A pointer to an element, such as `&s[0]`, cannot delete it.
+- Storage from `new [n]T`, or from `in` into a `[]char`, is deleted through a slice whose pointer is the allocation's first element, of any length. A pointer to an element, such as `&s[0]`, cannot delete it.
 - Deleting `null`, or a null slice, has no effect.
 - Any other `delete` is undefined ([§11.2](#112-undefined-behavior)). This includes deleting the same storage twice, for example through a copy: deleting one copy does not reset the others.
 
@@ -707,17 +727,19 @@ int n = in(a, b);          // standard input
 in[ path ](c);           // the file at path
 ```
 
-`in` is an expression of type `int`. Without configuration it reads standard input; `in[path]` reads the file at `path`, which is a `[]char` or `[N]char`. Each destination is assignable and is an `int` or a `char`, or it is `_`.
+`in` is an expression of type `int`. Without configuration it reads standard input; `in[path]` reads the file at `path`, which is a `[]char` or `[N]char`. Each destination is assignable and is an `int`, a `long`, a `char`, or a `[]char`, or it is `_`.
 | Destination | Reads |
 |---|---|
-| `int` | The next word, as a decimal integer with an optional leading `-` |
+| `int`, `long` | The next word, as a decimal integer with an optional leading `-` |
 | `char` | The next byte, whatever it is, including whitespace |
+| `[]char` | The next word, into new storage |
 | `_` | The next word, discarded |
 
 - A **word** is a run of bytes other than spaces, tabs, carriage returns, and newlines. Reading one first skips those bytes, then reads up to the next one, which is left unread. Reading a `char` skips nothing.
 - The configuration is evaluated first. Then each destination's subexpressions are evaluated just before that destination is filled, after the previous one has been filled, so `in(a, a[i])` uses the new `i` if `i` was read first.
 - `in` evaluates to the number of destinations filled, counting `_`. If the input ends first, the remaining destinations are neither evaluated nor changed. At end of input the result is `0`.
-- An `int` word that is not a decimal integer, or is out of range, is a runtime error.
+- A `[]char` destination is set to a slice of new storage holding exactly the word's bytes, allocated like `new [n]char`. The program releases it with `delete` ([§9.3](#93-deallocation)); the destination's previous value is overwritten, not deleted.
+- An `int` or `long` word that is not a decimal integer, or is out of range for its destination, is a runtime error.
 ```luma
 char c;
 int lines = 0;
@@ -739,7 +761,7 @@ out["out.c", true]("// start\n"); // out.c emptied first
 - **`out` configuration.** Without one, `out` writes to standard output. `out[path]` appends to the file at `path`, a `[]char` or `[N]char`. `out[path, flag]` takes a `bool`; if it is `true`, the file is emptied before this write.
 - **`err`** writes to standard error and takes no configuration.
 - **Interpolation.** `${expression}` is allowed only in a string literal that is the whole text of an `out` or `err`. The expression may not contain a string literal or a `{` or `}` token, so `when` expressions and structure literals cannot be interpolated directly; assign them to a variable first. The interpolation ends at the first `}` outside a character literal.
-- **Formatting.** An interpolated value is written by its type: an `int` as a decimal number, a `char` as its byte, a `bool` as `true` or `false`, and a `[]char` or `[N]char` as its text. Other types cannot be interpolated. To print a character's code, convert it to `int`: `${c + 0}`.
+- **Formatting.** An interpolated value is written by its type: an `int` or `long` as a decimal number, a `char` as its byte, a `bool` as `true` or `false`, and a `[]char` or `[N]char` as its text. Other types cannot be interpolated. To print a character's code, convert it to `int`: `${c + 0}`.
 - **Order.** The configuration is evaluated first (the path, then the flag). Then the text is written piece by piece from left to right, each interpolation evaluated just before it is written.
 
 ### 10.6 Files and streams
@@ -773,12 +795,12 @@ luma -v
 
 A runtime error writes a message naming the error and its source location (file, line, and column) to standard error and ends the program with exit status `1`. Runtime errors are:
 
-- Division or remainder by zero, and `-2147483648 / -1`.
-- A shift count outside `0 .. 31`.
+- Division or remainder by zero, and dividing the smallest `int` or `long` by `-1`.
+- A shift count outside `0 .. 31` (`0 .. 63` for a `long`).
 - Dereferencing `null`, including member access through it.
 - An index out of bounds on an array or slice, and a sub-slice with bounds out of range or in the wrong order.
 - `new [n]T` with a negative `n`, and running out of memory.
-- An `int` input word that is malformed or out of range.
+- An `int` or `long` input word that is malformed or out of range.
 - A file that cannot be opened, and reading and writing the same path in one run.
 
 ### 11.2 Undefined behavior
@@ -788,6 +810,7 @@ The program may crash, misbehave, or appear to work. Neither the compiler nor th
 - Using storage after it has been deleted, or after its block has ended.
 - Writing to the elements of a string literal or a command-line argument.
 - Pointer arithmetic on `null` or outside the range allowed by [§5.10](#510-pointers), dereferencing a pointer one past the end, and subtracting pointers from different ranges.
+- Using a `when` binding's fields after the subject has been assigned a different variant in that arm.
 - A `delete` not allowed by [§9.3](#93-deallocation).
 - Exceeding the available stack space, such as through unbounded recursion.
 - Reading and writing one file through two different spellings of its path.
@@ -801,6 +824,7 @@ Each compile-time error reports its category and source location and highlights 
 | Type mismatch | `Vector v = p;` where `p` is a `Point` | `error: cannot assign 'Point' to 'Vector'` |
 | Size mismatch | `[3]int a = [1, 2];` | `error: cannot assign '[2]int' to '[3]int'` |
 | Constant out of range | `char c = 300;` | `error: 300 does not fit in 'char'` |
+| Constant out of range | `int n = 5000000000L;` | `error: 5000000000 does not fit in 'int'` |
 | Condition not a bool | `when [n] => count++;` with `n` an `int` | `error: condition is 'int', not 'bool'` / `note: compare it, as in 'n != 0'` |
 | Constant modification | `MAX = 200;` | `error: cannot assign to constant 'MAX'` |
 | Loop configuration | `loop [int i = 0; i < 10]` | `error: loop configuration has 0, 1, or 3 parts, not 2` |
@@ -878,16 +902,16 @@ fn main() {
 ## Appendix A. Not in this version
 | Feature | Instead |
 |---|---|
-| Floating-point numbers, cast syntax | Implicit `char`/`int` conversions; compare to get a `bool` |
+| Floating-point numbers, cast syntax | Implicit `char`/`int`/`long` conversions; compare to get a `bool` |
+| Unsigned and 128-bit integers | `long` |
 | Overloading | Distinct names: `emit_int`, `emit_text` |
 | Generics | Write each container type, or use linked lists |
 | Structure literals without a type name | Always write the type: `Point { ... }` |
 | Constant structure fields | Declare the whole variable `const` |
 | Selective imports, import aliases, nested module paths | Qualified names: `m.f` |
-| Reading words into `[]char` | Read a `char` at a time |
+| Reading a whole line into `[]char` | Read a `char` at a time |
 | Interpolation formats, interpolation outside `out` and `err` | `${c + 0}` for a character's code |
 | Counting down or by other steps in a range loop | A three-part loop |
-| Named constants as array sizes or `when` patterns | Literals |
 | Empty array literals, digit separators | — |
 | `extern`, `defer` | Reserved keywords |
 
@@ -896,6 +920,8 @@ fn main() {
 |---|---|
 | Variable, constant | `int x = 10;`, `const int MAX = 100;` |
 | Several variables | `int i = 0, j = 10;` |
+| Long integer | `long big = 5000000000L;` |
+| Named constant size | `const int N = 100;`, `[N + 1]int a;` |
 | Array, slice | `[3]int a = [1, 2, 3];`, `[]char s = "Hi";` |
 | Sub-slice, length | `s[1 .. 3]`, `s[1 ..]`, `s[.. 3]`, `s.len` |
 | Structure | `struct Point { int x, y; }` |
@@ -906,6 +932,7 @@ fn main() {
 | One condition | `when [x > 0] => count++;` |
 | Subject | `when [ch] { 'a', 'e' => ...; _ => ...; }` |
 | Enum subject | `when [e] { Num n => ...; _ => ...; }` |
+| Enum comparison | `color == Color.Red` (no variant has fields) |
 | Conditional expression | `int sign = when { x < 0 => -1; _ => 1; };` |
 | Loops | `loop { }`, `loop [x > 0] { }`, `loop [int i = 0 .. 10] { }` |
 | Three-part loop | `loop [int i = 0; i < 9; i++] { }` |
@@ -914,7 +941,7 @@ fn main() {
 | Pointer arithmetic | `p + 1`, `p - 1`, `p - q` |
 | Allocation | `new Point {}`, `new Color.Red`, `new [n]int` |
 | Deallocation | `delete p;` |
-| Input | `in(x);`, `int n = in[path](c);` |
+| Input | `in(x);`, `int n = in[path](c);`, `in(word);` with `[]char word` |
 | Output | `out("x is ${x}\n");`, `out[path, true](text);` |
 | Standard error | `err("error: ${msg}\n");` |
 | Arguments | `fn main([][]char args) -> int { ... }` |
