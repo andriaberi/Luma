@@ -1,4 +1,5 @@
 #include <iostream>
+#include <optional>
 
 #include "args.h"
 #include "lexer/dump.h"
@@ -10,15 +11,23 @@
 int main(int argc, char **argv) {
     using namespace luma;
 
-    Args args = parse_args(argc, argv);
-    Source src = read_source(args.path);
+    std::optional<Args> args;
+    Source src;
+    try {
+        args = parse_args(argc, argv);
+        if (!args) return 0;
+        src = read_source(args->path);
+    } catch (const FatalError &e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
 
     try {
-        if (args.dump == DumpMode::Tokens) {
+        if (args->dump == DumpMode::Tokens) {
             dump_tokens(src);
             return 0;
         }
-        if (args.dump == DumpMode::Ast) {
+        if (args->dump == DumpMode::Ast) {
             dump_ast(parse(src));
             return 0;
         }
@@ -28,7 +37,7 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    if (args.dump == DumpMode::Asm) {
+    if (args->dump == DumpMode::Asm) {
         std::cerr << "luma: -d asm is not implemented yet\n";
         return 1;
     }

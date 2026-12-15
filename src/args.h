@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <string>
 
 namespace luma {
@@ -12,7 +13,8 @@ struct Args {
     DumpMode dump = DumpMode::None;
 };
 
-// Handles -h, -v and bad arguments itself: prints, then exits.
-Args parse_args(int argc, char **argv);
+// Prints usage for -h and the version for -v, then returns nothing: there is nothing left to do.
+// Throws FatalError on bad arguments.
+std::optional<Args> parse_args(int argc, char **argv);
 
 }  // namespace luma

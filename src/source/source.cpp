@@ -3,37 +3,42 @@
 #include <algorithm>
 #include <cerrno>
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
-#include <iostream>
+#include <format>
+#include <memory>
+
+#include "source/diag.h"
 
 namespace luma {
 
 namespace {
 
-[[noreturn]] void cannot_read(const std::string &path) {
-    std::cerr << "luma: cannot read '" << path << "': " << std::strerror(errno) << '\n';
-    std::exit(1);
+struct FileCloser {
+    void operator()(std::FILE *fp) const { std::fclose(fp); }
+};
+
+FatalError cannot_read(const std::string &path) {
+    return FatalError(std::format("luma: cannot read '{}': {}", path, std::strerror(errno)));
 }
 
 }  // namespace
 
 Source read_source(std::string path) {
-    std::FILE *fp = std::fopen(path.c_str(), "rb");
-    if (!fp) cannot_read(path);
+    std::unique_ptr<std::FILE, FileCloser> fp(std::fopen(path.c_str(), "rb"));
+    if (!fp) throw cannot_read(path);
 
     // Read in chunks until EOF: no size guess needed, and a directory fails here with EISDIR.
     std::string text;
     char buf[4096];
-    while (size_t n = std::fread(buf, 1, sizeof buf, fp)) text.append(buf, n);
+    while (size_t n = std::fread(buf, 1, sizeof buf, fp.get())) text.append(buf, n);
 
-    if (std::ferror(fp)) cannot_read(path);
-    std::fclose(fp);
+    if (std::ferror(fp.get())) throw cannot_read(path);
 
     return Source { std::move(path), std::move(text) };
 }
 
-std::string_view Source::line(int n) const {
+std::string_view source_line(const Source &src, int n) {
+    const std::string &text = src.text;
     size_t start = 0;
     for (int i = 1; i < n && start < text.size(); i++) {
         size_t newline = text.find('\n', start);

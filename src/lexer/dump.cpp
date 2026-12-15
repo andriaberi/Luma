@@ -32,11 +32,7 @@ void dump_tokens(const Source &src) {
         }
     }
 
-    std::vector<Token> toks;
-    Lexer lex(src);
-    do {
-        toks.push_back(lex.next());
-    } while (toks.back().kind != TokenKind::Eof);
+    std::vector<Token> toks = tokenize(src);
 
     size_t kind_w = 0;
     for (const Token &tok : toks) kind_w = std::max(kind_w, token_name(tok.kind).size());

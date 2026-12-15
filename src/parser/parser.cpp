@@ -16,12 +16,7 @@ namespace {
 // The whole file is lexed up front, so lookahead of any distance is just toks_[pos_ + k].
 class Parser {
 public:
-    explicit Parser(const Source &src) {
-        Lexer lex(src);
-        do {
-            toks_.push_back(lex.next());
-        } while (toks_.back().kind != TokenKind::Eof);
-    }
+    explicit Parser(const Source &src) : toks_(tokenize(src)) {}
 
 private:
     // Reading tokens
