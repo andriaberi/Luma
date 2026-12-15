@@ -68,49 +68,42 @@ private:
 
     // Types
 
-    static std::unique_ptr<TypeSpec> make_type(TypeSpecKind kind, const Token &tok) {
-        return std::make_unique<TypeSpec>(TypeSpec { .kind = kind, .tok = tok });
+    template <typename Node>
+    static std::unique_ptr<TypeSpec> make_type(Node node) {
+        return std::make_unique<TypeSpec>(TypeSpec { std::move(node) });
     }
 
     std::unique_ptr<TypeSpec> parse_base_type() {
         Token tok = peek();
-        std::unique_ptr<TypeSpec> type;
 
         switch (tok.kind) {
-            case TokenKind::Int:  type = make_type(TypeSpecKind::Int, tok); break;
-            case TokenKind::Char: type = make_type(TypeSpecKind::Char, tok); break;
-            case TokenKind::Bool: type = make_type(TypeSpecKind::Bool, tok); break;
+            case TokenKind::Int:
+            case TokenKind::Char:
+            case TokenKind::Bool:
+                advance();
+                return make_type(PrimitiveType { tok });
             case TokenKind::Ident:
-                type = make_type(TypeSpecKind::Named, tok);
-                type->name = tok;
-                break;
+                advance();
+                if (!match(TokenKind::Dot)) return make_type(NamedType { .name = tok });
+                return make_type(NamedType { .module = tok, .name = expect(TokenKind::Ident, "after '.'") });
             default:
                 error_expected("type");
         }
-        advance();
-
-        if (type->kind == TypeSpecKind::Named && match(TokenKind::Dot)) {
-            type->module = type->name;
-            type->name = expect(TokenKind::Ident, "after '.'");
-        }
-        return type;
     }
 
     std::unique_ptr<TypeSpec> parse_type() {
         Token tok = peek();
 
-        if (match(TokenKind::At)) {
-            auto type = make_type(TypeSpecKind::Pointer, tok);
-            type->elem = parse_type();
-            return type;
-        }
+        if (match(TokenKind::At)) return make_type(PointerType { tok, parse_type() });
 
         if (match(TokenKind::LBracket)) {
-            auto type = make_type(check(TokenKind::Integer) ? TypeSpecKind::Array : TypeSpecKind::Slice, tok);
-            if (type->kind == TypeSpecKind::Array) type->size = advance();
+            if (!check(TokenKind::Integer)) {
+                expect(TokenKind::RBracket, "in array type");
+                return make_type(SliceType { tok, parse_type() });
+            }
+            Token size = advance();
             expect(TokenKind::RBracket, "in array type");
-            type->elem = parse_type();
-            return type;
+            return make_type(ArrayType { tok, size, parse_type() });
         }
 
         return parse_base_type();
@@ -118,21 +111,22 @@ private:
 
     // Expressions
 
-    static std::unique_ptr<Expr> make_expr(ExprKind kind, const Token &tok) {
-        return std::make_unique<Expr>(Expr { .kind = kind, .tok = tok });
+    template <typename Node>
+    static std::unique_ptr<Expr> make_expr(Node node) {
+        return std::make_unique<Expr>(Expr { std::move(node) });
     }
 
     std::unique_ptr<Expr> parse_primary() {
         Token tok = peek();
 
         switch (tok.kind) {
-            case TokenKind::Integer:   advance(); return make_expr(ExprKind::Int, tok);
-            case TokenKind::Character: advance(); return make_expr(ExprKind::Char, tok);
-            case TokenKind::String:    advance(); return make_expr(ExprKind::String, tok);
+            case TokenKind::Integer:   advance(); return make_expr(IntLit { tok });
+            case TokenKind::Character: advance(); return make_expr(CharLit { tok });
+            case TokenKind::String:    advance(); return make_expr(StringLit { tok });
             case TokenKind::True:
-            case TokenKind::False:     advance(); return make_expr(ExprKind::Bool, tok);
-            case TokenKind::Null:      advance(); return make_expr(ExprKind::Null, tok);
-            case TokenKind::Ident:     advance(); return make_expr(ExprKind::Name, tok);
+            case TokenKind::False:     advance(); return make_expr(BoolLit { tok });
+            case TokenKind::Null:      advance(); return make_expr(NullLit { tok });
+            case TokenKind::Ident:     advance(); return make_expr(Name { tok });
             case TokenKind::LParen: {
                 advance();
                 auto expr = parse_expr();
@@ -145,42 +139,38 @@ private:
     }
 
     std::unique_ptr<Expr> parse_postfix() {
-        auto left = parse_primary();
+        auto expr = parse_primary();
 
         while (true) {
             Token tok = peek();
-            std::unique_ptr<Expr> expr;
 
             if (match(TokenKind::LParen)) {
-                expr = make_expr(ExprKind::Call, tok);
+                std::vector<std::unique_ptr<Expr>> args;
                 if (!check(TokenKind::RParen)) {
                     do {
-                        expr->args.push_back(parse_expr());
+                        args.push_back(parse_expr());
                     } while (match(TokenKind::Comma));
                 }
                 expect(TokenKind::RParen, "after arguments");
+                expr = make_expr(CallExpr { tok, std::move(expr), std::move(args) });
             } else if (match(TokenKind::LBracket)) {
                 auto start = check(TokenKind::DotDot) ? nullptr : parse_expr();
                 if (match(TokenKind::DotDot)) {
-                    expr = make_expr(ExprKind::Slice, tok);
-                    expr->start = std::move(start);
-                    if (!check(TokenKind::RBracket)) expr->end = parse_expr();
+                    auto end = check(TokenKind::RBracket) ? nullptr : parse_expr();
+                    expect(TokenKind::RBracket, "after index");
+                    expr = make_expr(SliceExpr { tok, std::move(expr), std::move(start), std::move(end) });
                 } else {
-                    expr = make_expr(ExprKind::Index, tok);
-                    expr->right = std::move(start);
+                    expect(TokenKind::RBracket, "after index");
+                    expr = make_expr(IndexExpr { tok, std::move(expr), std::move(start) });
                 }
-                expect(TokenKind::RBracket, "after index");
             } else if (match(TokenKind::Dot)) {
-                expr = make_expr(ExprKind::Member, expect(TokenKind::Ident, "after '.'"));
+                expr = make_expr(MemberExpr { std::move(expr), expect(TokenKind::Ident, "after '.'") });
             } else {
                 break;
             }
-
-            expr->left = std::move(left);
-            left = std::move(expr);
         }
 
-        return left;
+        return expr;
     }
 
     std::unique_ptr<Expr> parse_unary() {
@@ -191,12 +181,9 @@ private:
             case TokenKind::Amp:
             case TokenKind::Bang:
             case TokenKind::Tilde:
-            case TokenKind::Minus: {
+            case TokenKind::Minus:
                 advance();
-                auto expr = make_expr(ExprKind::Unary, tok);
-                expr->operand = parse_unary();
-                return expr;
-            }
+                return make_expr(UnaryExpr { tok, parse_unary() });
             default:
                 return parse_postfix();
         }
@@ -222,10 +209,7 @@ private:
 
         while (binary_prec(peek().kind) >= min_prec) {
             Token op = advance();
-            auto expr = make_expr(ExprKind::Binary, op);
-            expr->left = std::move(left);
-            expr->right = parse_binary(binary_prec(op.kind) + 1);
-            left = std::move(expr);
+            left = make_expr(BinaryExpr { op, std::move(left), parse_binary(binary_prec(op.kind) + 1) });
         }
 
         return left;

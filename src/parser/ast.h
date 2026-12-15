@@ -1,59 +1,109 @@
 #pragma once
 
 #include <memory>
+#include <variant>
 #include <vector>
 
 #include "lexer/token.h"
 
 namespace luma {
 
+struct TypeSpec;
+struct Expr;
+
 // Types
 
-enum class TypeSpecKind {
-    Int,
-    Char,
-    Bool,
-    Named,      // Point, m.Point
-    Pointer,    // @T
-    Array,      // [N]T
-    Slice       // []T
+struct PrimitiveType {
+    Token tok;  // int, char, bool
+};
+
+struct NamedType {
+    Token module {};  // empty text without a module prefix
+    Token name;
+};
+
+struct PointerType {
+    Token tok;  // '@'
+    std::unique_ptr<TypeSpec> elem;
+};
+
+struct ArrayType {
+    Token tok;  // '['
+    Token size;
+    std::unique_ptr<TypeSpec> elem;
+};
+
+struct SliceType {
+    Token tok;  // '['
+    std::unique_ptr<TypeSpec> elem;
 };
 
 struct TypeSpec {
-    TypeSpecKind kind;
-    Token tok {};                       // first token
-    std::unique_ptr<TypeSpec> elem {};  // Pointer, Array, Slice
-    Token size {};                      // Array
-    Token module {};                    // Named: empty text without a module prefix
-    Token name {};                      // Named
+    std::variant<PrimitiveType, NamedType, PointerType, ArrayType, SliceType> node;
 };
 
 // Expressions
 
-enum class ExprKind {
-    Int,
-    Char,
-    String,
-    Bool,       // true, false
-    Null,
-    Name,
-    Unary,      // @ & - ! ~
-    Binary,
-    Call,       // f(x)
-    Index,      // a[i]
-    Slice,      // a[i..j]
-    Member      // p.x
+struct IntLit {
+    Token tok;
+};
+
+struct CharLit {
+    Token tok;
+};
+
+struct StringLit {
+    Token tok;
+};
+
+struct BoolLit {
+    Token tok;  // true, false
+};
+
+struct NullLit {
+    Token tok;
+};
+
+struct Name {
+    Token tok;
+};
+
+struct UnaryExpr {
+    Token op;  // @ & - ! ~
+    std::unique_ptr<Expr> operand;
+};
+
+struct BinaryExpr {
+    Token op;
+    std::unique_ptr<Expr> left, right;
+};
+
+struct CallExpr {
+    Token tok;  // '('
+    std::unique_ptr<Expr> callee;
+    std::vector<std::unique_ptr<Expr>> args;
+};
+
+struct IndexExpr {
+    Token tok;  // '['
+    std::unique_ptr<Expr> target, index;
+};
+
+struct SliceExpr {
+    Token tok;  // '['
+    std::unique_ptr<Expr> target;
+    std::unique_ptr<Expr> start, end;  // nullptr in a[..j] and a[i..]
+};
+
+struct MemberExpr {
+    std::unique_ptr<Expr> target;
+    Token name;
 };
 
 struct Expr {
-    ExprKind kind;
-    Token tok {};                                   // literal, name, operator, bracket, or Member's name
-    std::unique_ptr<Expr> operand {};               // Unary
-    std::unique_ptr<Expr> left {};                  // Binary; the target for Call, Index, Slice, Member
-    std::unique_ptr<Expr> right {};                 // Binary, Index
-    std::vector<std::unique_ptr<Expr>> args {};     // Call
-    std::unique_ptr<Expr> start {};                 // Slice, nullptr in a[..j]
-    std::unique_ptr<Expr> end {};                   // Slice, nullptr in a[i..]
+    std::variant<IntLit, CharLit, StringLit, BoolLit, NullLit, Name, UnaryExpr, BinaryExpr, CallExpr, IndexExpr,
+                 SliceExpr, MemberExpr>
+        node;
 };
 
 // Declarations

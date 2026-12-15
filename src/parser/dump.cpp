@@ -1,41 +1,32 @@
 #include "parser/dump.h"
 
+#include <format>
 #include <iostream>
 #include <string>
 #include <string_view>
+#include <variant>
 
 namespace luma {
 
 namespace {
 
-std::string type_str(const TypeSpec &type) {
-    switch (type.kind) {
-        case TypeSpecKind::Pointer: return "@" + type_str(*type.elem);
-        case TypeSpecKind::Array:   return "[" + std::string(type.size.text) + "]" + type_str(*type.elem);
-        case TypeSpecKind::Slice:   return "[]" + type_str(*type.elem);
-        case TypeSpecKind::Named:
-            if (type.module.text.empty()) return std::string(type.name.text);
-            return std::string(type.module.text) + "." + std::string(type.name.text);
-        default:                    return std::string(type.tok.text);
-    }
-}
+// One lambda per node type, for std::visit.
+template <typename... Fs>
+struct Overloaded : Fs... {
+    using Fs::operator()...;
+};
 
-std::string_view expr_kind_name(ExprKind kind) {
-    switch (kind) {
-        case ExprKind::Int:    return "Int";
-        case ExprKind::Char:   return "Char";
-        case ExprKind::String: return "String";
-        case ExprKind::Bool:   return "Bool";
-        case ExprKind::Null:   return "Null";
-        case ExprKind::Name:   return "Name";
-        case ExprKind::Unary:  return "Unary";
-        case ExprKind::Binary: return "Binary";
-        case ExprKind::Call:   return "Call";
-        case ExprKind::Index:  return "Index";
-        case ExprKind::Slice:  return "Slice";
-        case ExprKind::Member: return "Member";
-    }
-    return "?";
+std::string type_str(const TypeSpec &type) {
+    return std::visit(Overloaded {
+        [](const PrimitiveType &t) { return std::string(t.tok.text); },
+        [](const NamedType &t) {
+            if (t.module.text.empty()) return std::string(t.name.text);
+            return std::format("{}.{}", t.module.text, t.name.text);
+        },
+        [](const PointerType &t) { return "@" + type_str(*t.elem); },
+        [](const ArrayType &t) { return std::format("[{}]{}", t.size.text, type_str(*t.elem)); },
+        [](const SliceType &t) { return "[]" + type_str(*t.elem); },
+    }, type.node);
 }
 
 // Every line starts with the node's depth in the tree, two spaces per level.
@@ -43,27 +34,60 @@ void print_line(int depth, std::string_view text) {
     std::cout << std::string(depth * 2, ' ') << text << '\n';
 }
 
-void dump_expr(const Expr &expr, int depth) {
-    std::string line(expr_kind_name(expr.kind));
-    bool bracket = expr.kind == ExprKind::Call || expr.kind == ExprKind::Index || expr.kind == ExprKind::Slice;
-    if (!bracket) line += " " + std::string(expr.tok.text);
-    print_line(depth, line);
+void dump_expr(const Expr &expr, int depth);
 
-    if (expr.operand) dump_expr(*expr.operand, depth + 1);
-    if (expr.left) dump_expr(*expr.left, depth + 1);
-    if (expr.right) dump_expr(*expr.right, depth + 1);
-    for (const auto &arg : expr.args) dump_expr(*arg, depth + 1);
-
-    // Missing bounds still get a line, so a[..j] and a[i..] print differently.
-    if (expr.kind == ExprKind::Slice) {
-        for (const auto *bound : { expr.start.get(), expr.end.get() }) {
-            if (bound) {
-                dump_expr(*bound, depth + 1);
-            } else {
-                print_line(depth + 1, "None");
-            }
-        }
+// An optional child still gets a line, so a[..j] and a[i..] print differently.
+void dump_optional(const Expr *expr, int depth) {
+    if (expr) {
+        dump_expr(*expr, depth);
+    } else {
+        print_line(depth, "None");
     }
+}
+
+void dump_expr(const Expr &expr, int depth) {
+    auto line = [depth](std::string_view kind, std::string_view text = {}) {
+        print_line(depth, text.empty() ? std::string(kind) : std::format("{} {}", kind, text));
+    };
+    auto child = [depth](const std::unique_ptr<Expr> &e) { dump_optional(e.get(), depth + 1); };
+
+    std::visit(Overloaded {
+        [&](const IntLit &e) { line("Int", e.tok.text); },
+        [&](const CharLit &e) { line("Char", e.tok.text); },
+        [&](const StringLit &e) { line("String", e.tok.text); },
+        [&](const BoolLit &e) { line("Bool", e.tok.text); },
+        [&](const NullLit &e) { line("Null", e.tok.text); },
+        [&](const Name &e) { line("Name", e.tok.text); },
+        [&](const UnaryExpr &e) {
+            line("Unary", e.op.text);
+            child(e.operand);
+        },
+        [&](const BinaryExpr &e) {
+            line("Binary", e.op.text);
+            child(e.left);
+            child(e.right);
+        },
+        [&](const CallExpr &e) {
+            line("Call");
+            child(e.callee);
+            for (const auto &arg : e.args) child(arg);
+        },
+        [&](const IndexExpr &e) {
+            line("Index");
+            child(e.target);
+            child(e.index);
+        },
+        [&](const SliceExpr &e) {
+            line("Slice");
+            child(e.target);
+            child(e.start);
+            child(e.end);
+        },
+        [&](const MemberExpr &e) {
+            line("Member", e.name.text);
+            child(e.target);
+        },
+    }, expr.node);
 }
 
 }  // namespace
