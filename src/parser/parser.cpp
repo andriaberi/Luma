@@ -78,6 +78,7 @@ private:
 
         switch (tok.kind) {
             case TokenKind::Int:
+            case TokenKind::Long:
             case TokenKind::Char:
             case TokenKind::Bool:
                 advance();
@@ -97,13 +98,13 @@ private:
         if (match(TokenKind::At)) return make_type(PointerType { tok, parse_type() });
 
         if (match(TokenKind::LBracket)) {
-            if (!check(TokenKind::Integer)) {
-                expect(TokenKind::RBracket, "in array type");
-                return make_type(SliceType { tok, parse_type() });
-            }
-            Token size = advance();
+            if (match(TokenKind::RBracket)) return make_type(SliceType { tok, parse_type() });
+            const char *size_start = peek().text.data();
+            auto size = parse_expr();
+            const Token &size_end = toks_[pos_ - 1];
+            std::string_view size_text(size_start, size_end.text.data() + size_end.text.size());
             expect(TokenKind::RBracket, "in array type");
-            return make_type(ArrayType { tok, size, parse_type() });
+            return make_type(ArrayType { tok, std::move(size), size_text, parse_type() });
         }
 
         return parse_base_type();

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <string_view>
 #include <variant>
 #include <vector>
 
@@ -14,7 +15,7 @@ struct Expr;
 // Types
 
 struct PrimitiveType {
-    Token tok;  // int, char, bool
+    Token tok;  // int, long, char, bool
 };
 
 struct NamedType {
@@ -29,7 +30,8 @@ struct PointerType {
 
 struct ArrayType {
     Token tok;  // '['
-    Token size;
+    std::unique_ptr<Expr> size;
+    std::string_view size_text;  // the size's source text, for -d ast
     std::unique_ptr<TypeSpec> elem;
 };
 

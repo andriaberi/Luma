@@ -1,5 +1,6 @@
 #include "lexer/lexer.h"
 
+#include <algorithm>
 #include <format>
 #include <string_view>
 #include <vector>
@@ -17,7 +18,8 @@ bool is_ident_char(char c) { return is_ident_start(c) || is_digit(c); }
 
 TokenKind ident_kind(std::string_view text) {
     static constexpr struct { std::string_view word; TokenKind kind; } keywords[] = {
-        { "int", TokenKind::Int },         { "char", TokenKind::Char },         { "bool", TokenKind::Bool },
+        { "int", TokenKind::Int },         { "long", TokenKind::Long },         { "char", TokenKind::Char },
+        { "bool", TokenKind::Bool },
         { "const", TokenKind::Const },     { "struct", TokenKind::Struct },     { "enum", TokenKind::Enum },
         { "fn", TokenKind::Fn },           { "return", TokenKind::Return },
         { "when", TokenKind::When },       { "loop", TokenKind::Loop },
@@ -238,23 +240,26 @@ private:
     }
 
     void number(int line, int col) {
-        if (peek() == '0' && peek_next() == 'x') {
+        bool hex = peek() == '0' && peek_next() == 'x';
+        if (hex) {
             advance();
             advance();
-            const char *digits = p_;
-            while (is_hex_digit(peek())) advance();
-            if (p_ == digits) throw CompileError { line, col, "expected hex digits after '0x'" };
-            // Leading zeros don't count toward the 8-digit (32-bit) limit.
-            while (*digits == '0' && digits < p_ - 1) digits++;
-            if (p_ - digits > 8) throw CompileError { line, col, "integer literal is too large" };
-        } else {
-            // 2147483648 passes: it is valid after a unary '-', which only the parser can see.
-            long long value = 0;
-            while (is_digit(peek())) {
-                value = value * 10 + (advance() - '0');
-                if (value > 2147483648LL) throw CompileError { line, col, "integer literal is too large" };
-            }
         }
+        const char *start = p_;
+        while (hex ? is_hex_digit(peek()) : is_digit(peek())) advance();
+        if (p_ == start) throw CompileError { line, col, "expected hex digits after '0x'" };
+
+        std::string_view digits(start, p_);
+        bool is_long = match('L');
+        // Leading zeros don't count. Equal-length digit strings compare like their values.
+        digits.remove_prefix(std::min(digits.find_first_not_of('0'), digits.size() - 1));
+        // The decimal limits are one past the maximum: they are valid after a unary '-', which only the parser sees.
+        std::string_view max = hex ? (is_long ? "FFFFFFFFFFFFFFFF" : "FFFFFFFF")
+                                   : (is_long ? "9223372036854775808" : "2147483648");
+        if (digits.size() > max.size() || (!hex && digits.size() == max.size() && digits > max)) {
+            throw CompileError { line, col, "integer literal is too large" };
+        }
+
         if (is_ident_char(peek())) {
             throw CompileError { line_, current_col(), std::format("invalid character '{}' in number", peek()) };
         }

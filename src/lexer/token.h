@@ -12,6 +12,7 @@ namespace luma {
     X(Character,     CHARACTER,      "character")    \
     X(String,        STRING,         "string")       \
     X(Int,           INT,            "'int'")        \
+    X(Long,          LONG,           "'long'")       \
     X(Char,          CHAR,           "'char'")       \
     X(Bool,          BOOL,           "'bool'")       \
     X(Const,         CONST,          "'const'")      \

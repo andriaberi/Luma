@@ -24,7 +24,7 @@ std::string type_str(const TypeSpec &type) {
             return std::format("{}.{}", t.module.text, t.name.text);
         },
         [](const PointerType &t) { return "@" + type_str(*t.elem); },
-        [](const ArrayType &t) { return std::format("[{}]{}", t.size.text, type_str(*t.elem)); },
+        [](const ArrayType &t) { return std::format("[{}]{}", t.size_text, type_str(*t.elem)); },
         [](const SliceType &t) { return "[]" + type_str(*t.elem); },
     }, type.node);
 }
