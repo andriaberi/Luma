@@ -6,6 +6,7 @@
 #include <cstring>
 #include <format>
 #include <memory>
+#include <utility>
 
 #include "source/diag.h"
 

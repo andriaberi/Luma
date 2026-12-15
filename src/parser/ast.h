@@ -143,11 +143,11 @@ struct Expr {
 // Declarations
 
 struct VarDecl {
-    Token tok {};                                   // 'const' or the type's first token
+    Token tok {};                                 // 'const' or the type's first token
     bool is_const = false;
     std::unique_ptr<TypeSpec> type {};
     std::vector<Token> names {};
-    std::vector<std::unique_ptr<Expr>> inits {};    // one per name, nullptr without an initializer
+    std::vector<std::unique_ptr<Expr>> inits {};  // one per name, nullptr without an initializer
 };
 
 }  // namespace luma

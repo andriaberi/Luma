@@ -3,6 +3,7 @@
 #include <format>
 #include <memory>
 #include <string_view>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -108,6 +109,7 @@ private:
                 advance();
                 return make_type(PrimitiveType { tok });
             case TokenKind::Ident:
+                // m.Expr is a type from an imported module.
                 advance();
                 if (!match(TokenKind::Dot)) return make_type(NamedType { .name = tok });
                 return make_type(NamedType { .module = tok, .name = expect(TokenKind::Ident, "after '.'") });
@@ -124,6 +126,8 @@ private:
 
         if (match(TokenKind::LBracket)) {
             if (match(TokenKind::RBracket)) return make_type(SliceType { tok, parse_type() });
+
+            // The size is kept as written, so -d ast prints [N + 1] rather than the expression tree.
             const char *size_start = peek().text.data();
             auto size = parse_expr();
             const Token &size_end = toks_[pos_ - 1];
@@ -158,6 +162,7 @@ private:
     // Rule 3: up to three dot-separated names followed by '{' are a structure literal's type.
     // Otherwise only the first name is taken, and parse_postfix reads the dots as member accesses.
     std::unique_ptr<Expr> parse_name_or_struct_lit() {
+        // Name i is at offset 2 * i and the dot before it at 2 * i - 1, so the token after n names is at 2 * n - 1.
         size_t n = 1;
         while (n < 3 && check_at(2 * n - 1, TokenKind::Dot) && check_at(2 * n, TokenKind::Ident)) n++;
         if (!check_at(2 * n - 1, TokenKind::LBrace)) return make_expr(Name { advance() });
@@ -245,7 +250,7 @@ private:
             case TokenKind::Ident:                return parse_name_or_struct_lit();
             case TokenKind::New:                  return parse_new();
             case TokenKind::In:                   return parse_in();
-            case TokenKind::LParen: {
+            case TokenKind::LParen: {  // parentheses only group, so they leave no node
                 advance();
                 auto expr = parse_expr();
                 expect(TokenKind::RParen, "after expression");
@@ -272,6 +277,7 @@ private:
                 expect(TokenKind::RParen, "after arguments");
                 expr = make_expr(CallExpr { tok, std::move(expr), std::move(args) });
             } else if (match(TokenKind::LBracket)) {
+                // a[i] and a[i..j] start alike; a '..' after the first expression makes it a slice.
                 auto start = check(TokenKind::DotDot) ? nullptr : parse_expr();
                 if (match(TokenKind::DotDot)) {
                     auto end = check(TokenKind::RBracket) ? nullptr : parse_expr();
@@ -309,6 +315,7 @@ private:
     }
 
     // Binding power of a binary operator, highest binds tightest; 0 if kind isn't one.
+    // Unlike C, & and shifts bind like *, and | and ^ like +, so flags & MASK == 0 needs no parentheses (§4).
     static int binary_prec(TokenKind kind) {
         using enum TokenKind;
         switch (kind) {

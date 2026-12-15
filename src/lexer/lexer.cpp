@@ -104,25 +104,25 @@ public:
             case '<': kind = match('<') ? (match('=') ? ShlAssign : Shl) : match('=') ? Le : Lt; break;
             case '>': kind = match('>') ? (match('=') ? ShrAssign : Shr) : match('=') ? Ge : Gt; break;
             default:
-                if (c >= 32 && c <= 126) throw CompileError { line, col, std::format("unexpected character '{}'", c) };
-                throw CompileError { line, col, std::format("unexpected byte 0x{:02X}", static_cast<unsigned char>(c)) };
+                // Printable characters are quoted as-is; any other byte is shown in hex so the message stays readable.
+                if (c >= 32 && c <= 126) {
+                    throw CompileError { line, col, std::format("unexpected character '{}'", c) };
+                }
+                auto byte = static_cast<unsigned char>(c);
+                throw CompileError { line, col, std::format("unexpected byte 0x{:02X}", byte) };
         }
         return make_token(kind, start, line, col);
     }
 
 private:
-    bool at_end() const {
-        return p_ >= src_.text.c_str() + src_.text.size();
-    }
+    // Reading characters
+
+    bool at_end() const { return p_ >= src_.text.c_str() + src_.text.size(); }
 
     // At the end this is std::string's terminating '\0', so character-class loops stop there.
-    char peek() const {
-        return *p_;
-    }
+    char peek() const { return *p_; }
 
-    char peek_next() const {
-        return at_end() ? '\0' : p_[1];
-    }
+    char peek_next() const { return at_end() ? '\0' : p_[1]; }
 
     char advance() {
         char c = *p_++;
@@ -139,13 +139,13 @@ private:
         return true;
     }
 
-    int current_col() const {
-        return static_cast<int>(p_ - line_start_) + 1;
-    }
+    int current_col() const { return static_cast<int>(p_ - line_start_) + 1; }
 
     Token make_token(TokenKind kind, const char *start, int line, int col) const {
         return Token { .kind = kind, .text = std::string_view(start, p_), .line = line, .col = col };
     }
+
+    // Whitespace and comments
 
     void skip_whitespace() {
         while (!at_end()) {
@@ -171,6 +171,8 @@ private:
         }
     }
 
+    // Literals
+
     void escape() {
         int line = line_, col = current_col();
         advance();
@@ -183,7 +185,7 @@ private:
             advance();
             advance();
             advance();
-        } else if (std::string_view("ntr0\\'\"$").find(c) != std::string_view::npos) {
+        } else if (std::string_view("ntr0\\'\"$").find(c) != std::string_view::npos) {  // \$ is a literal '$'
             advance();
         } else {
             throw CompileError { line, col, "invalid escape sequence" };
@@ -198,7 +200,7 @@ private:
             escape();
         } else if (c == '\'') {
             throw CompileError { line, col, "empty character literal" };
-        } else if (c >= 32 && c <= 126) {
+        } else if (c >= 32 && c <= 126) {  // only printable ASCII; anything else needs an escape (§2.4)
             advance();
         } else if (!at_end() && c != '\n') {  // end of input or line falls through to "unterminated"
             throw CompileError { line_, current_col(), "invalid character in character literal" };
@@ -213,7 +215,9 @@ private:
         advance();
         while (peek() != '}') {
             // Strings aren't allowed inside, so a '"' means the '}' is missing.
-            if (at_end() || peek() == '\n' || peek() == '"') throw CompileError { line, col, "unterminated interpolation" };
+            if (at_end() || peek() == '\n' || peek() == '"') {
+                throw CompileError { line, col, "unterminated interpolation" };
+            }
             if (peek() == '\'') {
                 char_literal();  // may hold a '}'
             } else {
