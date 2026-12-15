@@ -1,0 +1,8 @@
+int x = 1; é
+
+// args: {file} -d tokens
+// exit: 1
+// expect:
+// tests/lex/non_ascii_byte.luma:1:12: error: unexpected byte 0xC3
+//     int x = 1; é
+//                ^

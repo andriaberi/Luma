@@ -1,0 +1,8 @@
+[4
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/eof_after_array_size.luma:1:3: error: expected ']' in array type
+//     [4
+//       ^

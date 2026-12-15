@@ -1,0 +1,8 @@
+int x = 0xL;
+
+// args: {file} -d tokens
+// exit: 1
+// expect:
+// tests/lex/missing_hex_digits.luma:1:9: error: expected hex digits after '0x'
+//     int x = 0xL;
+//             ^

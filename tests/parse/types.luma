@@ -1,0 +1,52 @@
+int a;
+long b;
+char c;
+bool d;
+Point e;
+m.Point f;
+@int g;
+@@m.Node h;
+[4]int i;
+[]char j;
+[4][]@m.Point k;
+@[]char l;
+[N]int n;
+[N + 1]long o;
+[(m.N * 2) - 1][3]bool p;
+const []char q = "hi";
+
+// args: {file} -d ast
+// expect:
+// VarDecl int
+//   a
+// VarDecl long
+//   b
+// VarDecl char
+//   c
+// VarDecl bool
+//   d
+// VarDecl Point
+//   e
+// VarDecl m.Point
+//   f
+// VarDecl @int
+//   g
+// VarDecl @@m.Node
+//   h
+// VarDecl [4]int
+//   i
+// VarDecl []char
+//   j
+// VarDecl [4][]@m.Point
+//   k
+// VarDecl @[]char
+//   l
+// VarDecl [N]int
+//   n
+// VarDecl [N + 1]long
+//   o
+// VarDecl [(m.N * 2) - 1][3]bool
+//   p
+// VarDecl const []char
+//   q
+//     String "hi"

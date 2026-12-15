@@ -1,0 +1,8 @@
+out("${x");
+
+// args: {file} -d tokens
+// exit: 1
+// expect:
+// tests/lex/unterminated_interpolation.luma:1:6: error: unterminated interpolation
+//     out("${x");
+//          ^

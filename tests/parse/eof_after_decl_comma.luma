@@ -1,0 +1,8 @@
+int a,
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/eof_after_decl_comma.luma:4:1: error: expected variable name, found end of file
+//     
+//     ^

@@ -1,0 +1,8 @@
+[
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/eof_in_array_type.luma:4:1: error: expected expression, found end of file
+//     
+//     ^

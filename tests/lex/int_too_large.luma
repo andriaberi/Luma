@@ -1,0 +1,8 @@
+int x = 2147483649;
+
+// args: {file} -d tokens
+// exit: 1
+// expect:
+// tests/lex/int_too_large.luma:1:9: error: integer literal is too large
+//     int x = 2147483649;
+//             ^

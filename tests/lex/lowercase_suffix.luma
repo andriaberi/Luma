@@ -1,0 +1,8 @@
+long x = 12l;
+
+// args: {file} -d tokens
+// exit: 1
+// expect:
+// tests/lex/lowercase_suffix.luma:1:12: error: invalid character 'l' in number
+//     long x = 12l;
+//                ^

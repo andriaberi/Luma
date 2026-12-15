@@ -1,0 +1,10 @@
+out("${f('}')}");
+
+// args: {file} -d tokens
+// expect:
+// 1:1  TOK_OUT       out
+// 1:4  TOK_LPAREN    (
+// 1:5  TOK_STRING    "${f('}')}"
+// 1:16 TOK_RPAREN    )
+// 1:17 TOK_SEMICOLON ;
+// 4:1  TOK_EOF

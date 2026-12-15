@@ -1,0 +1,8 @@
+int x = -;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_unary_operand.luma:1:10: error: expected expression, found ';'
+//     int x = -;
+//              ^

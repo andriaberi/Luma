@@ -1,0 +1,8 @@
+[4 int x;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_array_type_bracket.luma:1:3: error: expected ']' in array type
+//     [4 int x;
+//       ^

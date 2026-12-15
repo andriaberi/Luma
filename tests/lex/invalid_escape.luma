@@ -1,0 +1,8 @@
+out("\q");
+
+// args: {file} -d tokens
+// exit: 1
+// expect:
+// tests/lex/invalid_escape.luma:1:6: error: invalid escape sequence
+//     out("\q");
+//          ^

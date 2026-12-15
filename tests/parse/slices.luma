@@ -1,0 +1,41 @@
+[]int a = s[..];
+[]int b = s[1 ..];
+[]int c = s[.. n - 1];
+[]int d = s[i + 1 .. j][0 ..][.. 2];
+
+// args: {file} -d ast
+// expect:
+// VarDecl []int
+//   a
+//     Slice
+//       Name s
+//       None
+//       None
+// VarDecl []int
+//   b
+//     Slice
+//       Name s
+//       Int 1
+//       None
+// VarDecl []int
+//   c
+//     Slice
+//       Name s
+//       None
+//       Binary -
+//         Name n
+//         Int 1
+// VarDecl []int
+//   d
+//     Slice
+//       Slice
+//         Slice
+//           Name s
+//           Binary +
+//             Name i
+//             Int 1
+//           Name j
+//         Int 0
+//         None
+//       None
+//       Int 2

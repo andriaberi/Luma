@@ -1,0 +1,8 @@
+int x = (1
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/eof_in_paren.luma:1:11: error: expected ')' after expression
+//     int x = (1
+//               ^

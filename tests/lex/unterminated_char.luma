@@ -1,0 +1,8 @@
+char c = 'a;
+
+// args: {file} -d tokens
+// exit: 1
+// expect:
+// tests/lex/unterminated_char.luma:1:10: error: unterminated character literal
+//     char c = 'a;
+//              ^

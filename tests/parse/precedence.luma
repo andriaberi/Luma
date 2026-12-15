@@ -1,0 +1,122 @@
+int a = 1 + 2 * 3 - 4 / 5 % 6;
+int b = a - b - c;
+int c = x << 1 + y >> 2;
+int d = flags & MASK == 0;
+int e = a | b ^ c & d;
+int f = a < b == c >= d;
+bool g = a || b && c || !d;
+int h = (1 + 2) * 3;
+int i = - - ~x;
+int j = @p.x;
+int k = -a[i];
+@int l = &a[0];
+bool m = !f(x);
+int n = @@p;
+
+// args: {file} -d ast
+// expect:
+// VarDecl int
+//   a
+//     Binary -
+//       Binary +
+//         Int 1
+//         Binary *
+//           Int 2
+//           Int 3
+//       Binary %
+//         Binary /
+//           Int 4
+//           Int 5
+//         Int 6
+// VarDecl int
+//   b
+//     Binary -
+//       Binary -
+//         Name a
+//         Name b
+//       Name c
+// VarDecl int
+//   c
+//     Binary +
+//       Binary <<
+//         Name x
+//         Int 1
+//       Binary >>
+//         Name y
+//         Int 2
+// VarDecl int
+//   d
+//     Binary ==
+//       Binary &
+//         Name flags
+//         Name MASK
+//       Int 0
+// VarDecl int
+//   e
+//     Binary ^
+//       Binary |
+//         Name a
+//         Name b
+//       Binary &
+//         Name c
+//         Name d
+// VarDecl int
+//   f
+//     Binary ==
+//       Binary <
+//         Name a
+//         Name b
+//       Binary >=
+//         Name c
+//         Name d
+// VarDecl bool
+//   g
+//     Binary ||
+//       Binary ||
+//         Name a
+//         Binary &&
+//           Name b
+//           Name c
+//       Unary !
+//         Name d
+// VarDecl int
+//   h
+//     Binary *
+//       Binary +
+//         Int 1
+//         Int 2
+//       Int 3
+// VarDecl int
+//   i
+//     Unary -
+//       Unary -
+//         Unary ~
+//           Name x
+// VarDecl int
+//   j
+//     Unary @
+//       Member x
+//         Name p
+// VarDecl int
+//   k
+//     Unary -
+//       Index
+//         Name a
+//         Name i
+// VarDecl @int
+//   l
+//     Unary &
+//       Index
+//         Name a
+//         Int 0
+// VarDecl bool
+//   m
+//     Unary !
+//       Call
+//         Name f
+//         Name x
+// VarDecl int
+//   n
+//     Unary @
+//       Unary @
+//         Name p

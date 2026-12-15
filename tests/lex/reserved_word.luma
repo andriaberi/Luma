@@ -1,0 +1,8 @@
+int extern = 1;
+
+// args: {file} -d tokens
+// exit: 1
+// expect:
+// tests/lex/reserved_word.luma:1:5: error: 'extern' is reserved
+//     int extern = 1;
+//         ^

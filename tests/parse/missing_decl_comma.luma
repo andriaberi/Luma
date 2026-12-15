@@ -1,0 +1,8 @@
+int a b;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_decl_comma.luma:1:6: error: expected ';' after declaration
+//     int a b;
+//          ^

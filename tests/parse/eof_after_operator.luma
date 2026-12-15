@@ -1,0 +1,8 @@
+int x = 1 +
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/eof_after_operator.luma:4:1: error: expected expression, found end of file
+//     
+//     ^

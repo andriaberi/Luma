@@ -1,0 +1,8 @@
+@
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/eof_after_pointer.luma:4:1: error: expected type, found end of file
+//     
+//     ^

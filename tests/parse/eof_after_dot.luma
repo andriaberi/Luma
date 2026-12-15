@@ -1,0 +1,8 @@
+int x = p.
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/eof_after_dot.luma:1:11: error: expected identifier after '.'
+//     int x = p.
+//               ^

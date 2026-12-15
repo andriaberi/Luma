@@ -1,0 +1,8 @@
+int x = a[1 .. 2;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_slice_bracket.luma:1:17: error: expected ']' after index
+//     int x = a[1 .. 2;
+//                     ^

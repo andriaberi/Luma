@@ -1,0 +1,61 @@
+int a = 0;
+int b = 2147483647;
+int c = -2147483648;
+int d = 0xFFFFFFFF;
+long e = 5000000000L;
+long f = -9223372036854775808L;
+long g = 0xFFFFFFFFFFFFFFFFL;
+char h = 'a';
+char i = '\n';
+char j = '\xFF';
+[]char k = "a\tb ${x}";
+bool l = true;
+bool m = false;
+@int n = null;
+
+// args: {file} -d ast
+// expect:
+// VarDecl int
+//   a
+//     Int 0
+// VarDecl int
+//   b
+//     Int 2147483647
+// VarDecl int
+//   c
+//     Unary -
+//       Int 2147483648
+// VarDecl int
+//   d
+//     Int 0xFFFFFFFF
+// VarDecl long
+//   e
+//     Int 5000000000L
+// VarDecl long
+//   f
+//     Unary -
+//       Int 9223372036854775808L
+// VarDecl long
+//   g
+//     Int 0xFFFFFFFFFFFFFFFFL
+// VarDecl char
+//   h
+//     Char 'a'
+// VarDecl char
+//   i
+//     Char '\n'
+// VarDecl char
+//   j
+//     Char '\xFF'
+// VarDecl []char
+//   k
+//     String "a\tb ${x}"
+// VarDecl bool
+//   l
+//     Bool true
+// VarDecl bool
+//   m
+//     Bool false
+// VarDecl @int
+//   n
+//     Null null

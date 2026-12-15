@@ -1,0 +1,8 @@
+int x; /* never closed
+
+// args: {file} -d tokens
+// exit: 1
+// expect:
+// tests/lex/unterminated_comment.luma:1:8: error: unterminated comment
+//     int x; /* never closed
+//            ^

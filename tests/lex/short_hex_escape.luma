@@ -1,0 +1,8 @@
+char c = '\x4';
+
+// args: {file} -d tokens
+// exit: 1
+// expect:
+// tests/lex/short_hex_escape.luma:1:11: error: '\x' needs two hex digits
+//     char c = '\x4';
+//               ^

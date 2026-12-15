@@ -1,0 +1,8 @@
+char c = '';
+
+// args: {file} -d tokens
+// exit: 1
+// expect:
+// tests/lex/empty_char.luma:1:10: error: empty character literal
+//     char c = '';
+//              ^

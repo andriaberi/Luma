@@ -1,0 +1,8 @@
+int a, ;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/decl_trailing_comma.luma:1:8: error: expected variable name, found ';'
+//     int a, ;
+//            ^
