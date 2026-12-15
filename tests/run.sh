@@ -47,7 +47,7 @@ update() {
         grep -m1 '^// args:' "$1"
         [ "$code" -ne 0 ] && echo "// exit: $code"
         echo "// expect:"
-        [ -n "$got" ] && printf '%s\n' "$got" | sed 's|^|// |; s|^// $|//|'
+        if [ -n "$got" ]; then printf '%s\n' "$got" | sed 's|^|// |; s|^// $|//|'; fi
     } > "$1.new" && mv "$1.new" "$1"
 }
 

@@ -2,27 +2,27 @@ int long char bool const struct enum fn return when loop break continue import e
 
 // args: {file} -d tokens
 // expect:
-// 1:1   TOK_INT      int
-// 1:5   TOK_LONG     long
-// 1:10  TOK_CHAR     char
-// 1:15  TOK_BOOL     bool
-// 1:20  TOK_CONST    const
-// 1:26  TOK_STRUCT   struct
-// 1:33  TOK_ENUM     enum
-// 1:38  TOK_FN       fn
-// 1:41  TOK_RETURN   return
-// 1:48  TOK_WHEN     when
-// 1:53  TOK_LOOP     loop
-// 1:58  TOK_BREAK    break
-// 1:64  TOK_CONTINUE continue
-// 1:73  TOK_IMPORT   import
-// 1:80  TOK_EXPORT   export
-// 1:87  TOK_NEW      new
-// 1:91  TOK_DELETE   delete
-// 1:98  TOK_IN       in
-// 1:101 TOK_OUT      out
-// 1:105 TOK_ERR      err
-// 1:109 TOK_TRUE     true
-// 1:114 TOK_FALSE    false
-// 1:120 TOK_NULL     null
-// 4:1   TOK_EOF
+//  1:1   TOK_INT      int
+//  1:5   TOK_LONG     long
+//  1:10  TOK_CHAR     char
+//  1:15  TOK_BOOL     bool
+//  1:20  TOK_CONST    const
+//  1:26  TOK_STRUCT   struct
+//  1:33  TOK_ENUM     enum
+//  1:38  TOK_FN       fn
+//  1:41  TOK_RETURN   return
+//  1:48  TOK_WHEN     when
+//  1:53  TOK_LOOP     loop
+//  1:58  TOK_BREAK    break
+//  1:64  TOK_CONTINUE continue
+//  1:73  TOK_IMPORT   import
+//  1:80  TOK_EXPORT   export
+//  1:87  TOK_NEW      new
+//  1:91  TOK_DELETE   delete
+//  1:98  TOK_IN       in
+//  1:101 TOK_OUT      out
+//  1:105 TOK_ERR      err
+//  1:109 TOK_TRUE     true
+//  1:114 TOK_FALSE    false
+//  1:120 TOK_NULL     null
+// 29:1   TOK_EOF

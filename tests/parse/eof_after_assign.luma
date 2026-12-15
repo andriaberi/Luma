@@ -3,6 +3,6 @@ int x =
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/eof_after_assign.luma:4:1: error: expected expression, found end of file
+// tests/parse/eof_after_assign.luma:9:1: error: expected expression, found end of file
 //     
 //     ^

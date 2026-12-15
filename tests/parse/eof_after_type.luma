@@ -3,6 +3,6 @@ int
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/eof_after_type.luma:4:1: error: expected variable name, found end of file
+// tests/parse/eof_after_type.luma:9:1: error: expected variable name, found end of file
 //     
 //     ^

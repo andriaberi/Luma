@@ -3,3 +3,4 @@
 nothing */
 
 // args: {file} -d ast
+// expect:

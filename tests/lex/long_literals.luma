@@ -2,15 +2,15 @@ long x = 5000000000L + 0xFFL + 9223372036854775808L + 007L;
 
 // args: {file} -d tokens
 // expect:
-// 1:1  TOK_LONG      long
-// 1:6  TOK_IDENT     x
-// 1:8  TOK_ASSIGN    =
-// 1:10 TOK_INTEGER   5000000000L
-// 1:22 TOK_PLUS      +
-// 1:24 TOK_INTEGER   0xFFL
-// 1:30 TOK_PLUS      +
-// 1:32 TOK_INTEGER   9223372036854775808L
-// 1:53 TOK_PLUS      +
-// 1:55 TOK_INTEGER   007L
-// 1:59 TOK_SEMICOLON ;
-// 4:1  TOK_EOF
+//  1:1  TOK_LONG      long
+//  1:6  TOK_IDENT     x
+//  1:8  TOK_ASSIGN    =
+//  1:10 TOK_INTEGER   5000000000L
+//  1:22 TOK_PLUS      +
+//  1:24 TOK_INTEGER   0xFFL
+//  1:30 TOK_PLUS      +
+//  1:32 TOK_INTEGER   9223372036854775808L
+//  1:53 TOK_PLUS      +
+//  1:55 TOK_INTEGER   007L
+//  1:59 TOK_SEMICOLON ;
+// 17:1  TOK_EOF
