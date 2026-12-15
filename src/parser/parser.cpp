@@ -67,6 +67,29 @@ private:
         throw CompileError { tok.line, tok.col, std::format("expected {}, found '{}'", what, tok.text) };
     }
 
+    // Nesting
+
+    // Every recursive cycle passes through parse_type or parse_unary, which each hold one of these. Without the limit,
+    // input such as ((((...)))) overflows the stack here, in the AST printer and in the AST destructors.
+    class DepthGuard {
+    public:
+        explicit DepthGuard(Parser &p) : p_(p) {
+            if (p_.depth_ == max_depth) {
+                const Token &tok = p_.peek();
+                throw CompileError { tok.line, tok.col, std::format("nesting deeper than {} levels", max_depth) };
+            }
+            p_.depth_++;
+        }
+
+        ~DepthGuard() { p_.depth_--; }
+
+        DepthGuard(const DepthGuard &) = delete;
+        DepthGuard &operator=(const DepthGuard &) = delete;
+
+    private:
+        Parser &p_;
+    };
+
     // Types
 
     template <typename Node>
@@ -94,6 +117,7 @@ private:
     }
 
     std::unique_ptr<TypeSpec> parse_type() {
+        DepthGuard guard(*this);
         Token tok = peek();
 
         if (match(TokenKind::At)) return make_type(PointerType { tok, parse_type() });
@@ -268,6 +292,7 @@ private:
     }
 
     std::unique_ptr<Expr> parse_unary() {
+        DepthGuard guard(*this);
         Token tok = peek();
 
         switch (tok.kind) {
@@ -339,8 +364,11 @@ public:
     }
 
 private:
+    static constexpr int max_depth = 256;
+
     std::vector<Token> toks_;
     size_t pos_ = 0;
+    int depth_ = 0;
 };
 
 }  // namespace
