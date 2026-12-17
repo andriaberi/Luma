@@ -2,7 +2,7 @@
 
 **Version:** 0.2.0 · **File extension:** `.luma`
 
-Luma is a small systems language designed to be implemented, including in itself. It has:
+Luma is a small systems language designed to be simple to implement. It has:
 
 - Four primitive types: `int` (32-bit signed), `long` (64-bit signed), `char` (8-bit, 0 to 255), and `bool`.
 - Fixed-size arrays, slices, structures, and tagged unions (enums) with pattern matching.
