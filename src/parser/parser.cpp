@@ -422,6 +422,12 @@ private:
         return make_stmt(AssignStmt { op, std::move(target), std::move(value) });
     }
 
+    ReturnStmt parse_return_stmt() {
+        ReturnStmt stmt { advance(), (check(TokenKind::Semicolon) ? nullptr : parse_expr()) };
+        expect(TokenKind::Semicolon, "after return statement");
+        return stmt;
+    }
+
     std::unique_ptr<Stmt> parse_stmt() {
         if (is_decl_start()) {
             return make_stmt(parse_var_decl());
@@ -430,6 +436,8 @@ private:
         switch (peek().kind) {
             case TokenKind::LBrace:
                 return make_stmt(parse_block());
+            case TokenKind::Return:
+                return make_stmt(parse_return_stmt());
             default: {
                 std::unique_ptr<Stmt> simple_stmt = parse_simple_stmt();
                 expect(TokenKind::Semicolon, "after statement");

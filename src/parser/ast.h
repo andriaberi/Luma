@@ -173,8 +173,13 @@ struct IncDecStmt {
     std::unique_ptr<Expr> target;
 };
 
+struct ReturnStmt {
+    Token tok;
+    std::unique_ptr<Expr> value;  // nullptr if no return value
+};
+
 struct Stmt {
-    std::variant<VarDecl, Block, ExprStmt, AssignStmt, IncDecStmt> node;
+    std::variant<VarDecl, Block, ExprStmt, AssignStmt, IncDecStmt, ReturnStmt> node;
 };
 
 }  // namespace luma
