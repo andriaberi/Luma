@@ -117,17 +117,40 @@ void dump_expr(const Expr &expr, int depth) {
     }, expr.node);
 }
 
+void dump_var_decl(const VarDecl &decl, int depth) {
+    print_line(depth, std::string("VarDecl ") + (decl.is_const ? "const " : "") + type_str(*decl.type));
+
+    for (size_t i = 0; i < decl.names.size(); i++) {
+        print_line(depth + 1, decl.names[i].text);
+        if (decl.inits[i]) dump_expr(*decl.inits[i], depth + 2);
+    }
+}
+
+void dump_stmt(const Stmt &stmt, int depth) {
+    std::visit(Overloaded {
+        [&](const VarDecl &s) { dump_var_decl(s, depth); },
+        [&](const Block &s) {
+            print_line(depth, "Block");
+            for (const auto &child : s.stmts) dump_stmt(*child, depth + 1);
+        },
+        // A call or in prints as itself: the statement adds nothing to show.
+        [&](const ExprStmt &s) { dump_expr(*s.expr, depth); },
+        [&](const AssignStmt &s) {
+            print_line(depth, std::format("Assign {}", s.op.text));
+            dump_expr(*s.target, depth + 1);
+            dump_expr(*s.value, depth + 1);
+        },
+        [&](const IncDecStmt &s) {
+            print_line(depth, std::format("IncDec {}", s.op.text));
+            dump_expr(*s.target, depth + 1);
+        },
+    }, stmt.node);
+}
+
 }  // namespace
 
-void dump_ast(const std::vector<VarDecl> &decls) {
-    for (const VarDecl &decl : decls) {
-        print_line(0, std::string("VarDecl ") + (decl.is_const ? "const " : "") + type_str(*decl.type));
-
-        for (size_t i = 0; i < decl.names.size(); i++) {
-            print_line(1, decl.names[i].text);
-            if (decl.inits[i]) dump_expr(*decl.inits[i], 2);
-        }
-    }
+void dump_ast(const std::vector<std::unique_ptr<Stmt>> &stmts) {
+    for (const auto &stmt : stmts) dump_stmt(*stmt, 0);
 }
 
 }  // namespace luma
