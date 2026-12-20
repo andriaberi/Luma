@@ -1,0 +1,14 @@
+{
+    return;
+    return x + 1;
+}
+
+// args: {file} -d ast
+// expect:
+// Block
+//   Return
+//     None
+//   Return
+//     Binary +
+//       Name x
+//       Int 1

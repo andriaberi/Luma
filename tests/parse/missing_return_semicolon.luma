@@ -1,0 +1,8 @@
+{ return x }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_return_semicolon.luma:1:11: error: expected ';' after return statement
+//     { return x }
+//               ^
