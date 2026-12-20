@@ -144,6 +144,10 @@ void dump_stmt(const Stmt &stmt, int depth) {
             print_line(depth, std::format("IncDec {}", s.op.text));
             dump_expr(*s.target, depth + 1);
         },
+        [&](const ReturnStmt &s) {
+            print_line(depth, "Return");
+            dump_optional(s.value.get(), depth + 1);
+        },
     }, stmt.node);
 }
 
