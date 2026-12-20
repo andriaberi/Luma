@@ -1,8 +1,7 @@
 x = 5;
 
 // args: {file} -d ast
-// exit: 1
 // expect:
-// tests/parse/top_level_assignment.luma:1:3: error: expected variable name, found '='
-//     x = 5;
-//       ^
+// Assign =
+//   Name x
+//   Int 5

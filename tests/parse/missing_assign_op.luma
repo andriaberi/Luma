@@ -1,0 +1,8 @@
+{ x 5; }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_assign_op.luma:1:5: error: expected assignment, '++', or '--', found '5'
+//     { x 5; }
+//         ^

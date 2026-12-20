@@ -1,0 +1,8 @@
+{ x = 1 }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_stmt_semicolon.luma:1:8: error: expected ';' after statement
+//     { x = 1 }
+//            ^
