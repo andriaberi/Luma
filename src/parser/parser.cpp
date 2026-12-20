@@ -70,8 +70,9 @@ private:
 
     // Nesting
 
-    // Every recursive cycle passes through parse_type or parse_unary, which each hold one of these. Without the limit,
-    // input such as ((((...)))) overflows the stack here, in the AST printer and in the AST destructors.
+    // Every recursive cycle passes through parse_type, parse_unary or parse_block, which each hold one of these.
+    // Without the limit, input such as ((((...)))) overflows the stack here, in the AST printer and in the AST
+    // destructors.
     class DepthGuard {
     public:
         explicit DepthGuard(Parser &p) : p_(p) {
@@ -361,13 +362,89 @@ private:
         return decl;
     }
 
+    // Statements
+
+    template <typename Node>
+    static std::unique_ptr<Stmt> make_stmt(Node node) {
+        return std::make_unique<Stmt>(Stmt { std::move(node) });
+    }
+
+    bool is_decl_start() const {
+        size_t k = 0;
+        while (check_at(k, TokenKind::At)) k++;
+
+        if (check_at(k, TokenKind::Const) || check_at(k, TokenKind::Int) ||
+            check_at(k, TokenKind::Long) || check_at(k, TokenKind::Char) ||
+            check_at(k, TokenKind::Bool) || check_at(k, TokenKind::LBracket)) return true;
+
+        if (check_at(k, TokenKind::Ident)) {
+            k++;
+            if (check_at(k, TokenKind::Dot) && check_at(k + 1, TokenKind::Ident)) k += 2;
+            return check_at(k, TokenKind::Ident);
+        }
+
+        return false;
+    }
+
+    static bool is_assign_op(TokenKind kind) {
+        return  kind == TokenKind::Assign ||
+                kind == TokenKind::PlusAssign || kind == TokenKind::MinusAssign ||
+                kind == TokenKind::StarAssign || kind == TokenKind::SlashAssign ||
+                kind == TokenKind::PercentAssign || kind == TokenKind::AmpAssign ||
+                kind == TokenKind::PipeAssign || kind == TokenKind::CaretAssign ||
+                kind == TokenKind::ShlAssign || kind == TokenKind::ShrAssign;
+    }
+
+    Block parse_block() {
+        DepthGuard guard(*this);
+        Block block { .tok = expect(TokenKind::LBrace, "to open block") };
+        while (!check(TokenKind::RBrace) && !check(TokenKind::Eof)) block.stmts.push_back(parse_stmt());
+        expect(TokenKind::RBrace, "to close block");
+        return block;
+    }
+
+    std::unique_ptr<Stmt> parse_simple_stmt() {
+        std::unique_ptr<Expr> target = parse_expr();
+        if (check(TokenKind::Inc) || check(TokenKind::Dec)) {
+            return make_stmt(IncDecStmt { advance(), std::move(target) });
+        }
+
+        if (!is_assign_op(peek().kind)) {
+            if (std::holds_alternative<CallExpr>(target->node) || std::holds_alternative<InExpr>(target->node)) {
+                return make_stmt(ExprStmt { std::move(target) });
+            }
+            error_expected("assignment, '++', or '--'");
+        }
+        Token op = advance();
+
+        std::unique_ptr<Expr> value = parse_expr();
+
+        return make_stmt(AssignStmt { op, std::move(target), std::move(value) });
+    }
+
+    std::unique_ptr<Stmt> parse_stmt() {
+        if (is_decl_start()) {
+            return make_stmt(parse_var_decl());
+        }
+
+        switch (peek().kind) {
+            case TokenKind::LBrace:
+                return make_stmt(parse_block());
+            default: {
+                std::unique_ptr<Stmt> simple_stmt = parse_simple_stmt();
+                expect(TokenKind::Semicolon, "after statement");
+                return simple_stmt;
+            }
+        }
+    }
+
 public:
     // Program
 
-    std::vector<VarDecl> parse_program() {
-        std::vector<VarDecl> decls;
-        while (!check(TokenKind::Eof)) decls.push_back(parse_var_decl());
-        return decls;
+    std::vector<std::unique_ptr<Stmt>> parse_program() {
+        std::vector<std::unique_ptr<Stmt>> stmts;
+        while (!check(TokenKind::Eof)) stmts.push_back(parse_stmt());
+        return stmts;
     }
 
 private:
@@ -380,7 +457,7 @@ private:
 
 }  // namespace
 
-std::vector<VarDecl> parse(const Source &src) {
+std::vector<std::unique_ptr<Stmt>> parse(const Source &src) {
     return Parser(src).parse_program();
 }
 

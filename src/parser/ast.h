@@ -150,4 +150,31 @@ struct VarDecl {
     std::vector<std::unique_ptr<Expr>> inits {};  // one per name, nullptr without an initializer
 };
 
+// Statements
+
+struct Stmt;
+
+struct Block {
+    Token tok {};
+    std::vector<std::unique_ptr<Stmt>> stmts {};
+};
+
+struct ExprStmt {
+    std::unique_ptr<Expr> expr;
+};
+
+struct AssignStmt {
+    Token op;  // = += -= ...
+    std::unique_ptr<Expr> target, value;
+};
+
+struct IncDecStmt {
+    Token op;
+    std::unique_ptr<Expr> target;
+};
+
+struct Stmt {
+    std::variant<VarDecl, Block, ExprStmt, AssignStmt, IncDecStmt> node;
+};
+
 }  // namespace luma
