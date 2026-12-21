@@ -1,0 +1,8 @@
+when { x > 0 count++; }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_when_arrow.luma:1:13: error: expected '=>' after 'when' arm
+//     when { x > 0 count++; }
+//                 ^

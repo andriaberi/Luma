@@ -1,0 +1,8 @@
+when [x] { _, 1 => y++; }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/when_default_patterns.luma:1:13: error: expected '=>' after 'when' arm
+//     when [x] { _, 1 => y++; }
+//                 ^

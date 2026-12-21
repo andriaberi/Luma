@@ -1,0 +1,24 @@
+when [x > 0] => count++;
+when [line.len == 0] => {
+    blank++;
+    return;
+}
+
+// args: {file} -d ast
+// expect:
+// When single
+//   Binary >
+//     Name x
+//     Int 0
+//   IncDec ++
+//     Name count
+// When single
+//   Binary ==
+//     Member len
+//       Name line
+//     Int 0
+//   Block
+//     IncDec ++
+//       Name blank
+//     Return
+//       None

@@ -1,0 +1,8 @@
+when x { _ => y++; }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_when_bracket.luma:1:6: error: expected '[' or '{' after 'when', found 'x'
+//     when x { _ => y++; }
+//          ^

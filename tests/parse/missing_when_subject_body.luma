@@ -1,0 +1,8 @@
+when [x];
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_when_subject_body.luma:1:9: error: expected '=>' or '{' after 'when' subject, found ';'
+//     when [x];
+//             ^

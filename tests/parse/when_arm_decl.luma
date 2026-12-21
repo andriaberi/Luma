@@ -1,0 +1,8 @@
+when [x > 0] => int y = 1;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/when_arm_decl.luma:1:17: error: expected statement (declarations are not allowed in a 'when' arm), found 'int'
+//     when [x > 0] => int y = 1;
+//                     ^

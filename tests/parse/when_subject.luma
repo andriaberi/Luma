@@ -1,0 +1,47 @@
+when [ch] {
+    'a', 'e', 'i' => vowels++;
+    ' ', '\n' => { }
+    _ => others++;
+}
+when [e] {
+    Num n => show(n.value);
+    Add, Sub => { }
+    Neg n => when [n.operand] => total--;
+}
+
+// args: {file} -d ast
+// expect:
+// When subject
+//   Name ch
+//   Arm
+//     Char 'a'
+//     Char 'e'
+//     Char 'i'
+//     IncDec ++
+//       Name vowels
+//   Arm
+//     Char ' '
+//     Char '\n'
+//     Block
+//   Arm _
+//     IncDec ++
+//       Name others
+// When subject
+//   Name e
+//   Arm n
+//     Name Num
+//     Call
+//       Name show
+//       Member value
+//         Name n
+//   Arm
+//     Name Add
+//     Name Sub
+//     Block
+//   Arm n
+//     Name Neg
+//     When single
+//       Member operand
+//         Name n
+//       IncDec --
+//         Name total

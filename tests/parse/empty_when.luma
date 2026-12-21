@@ -1,0 +1,8 @@
+when [x] { }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/empty_when.luma:1:12: error: expected expression, found '}'
+//     when [x] { }
+//                ^

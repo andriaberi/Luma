@@ -1,0 +1,8 @@
+when [x => y++;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/missing_when_subject_close.luma:1:8: error: expected ']' to close 'when' subject
+//     when [x => y++;
+//            ^
