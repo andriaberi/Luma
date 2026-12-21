@@ -148,6 +148,27 @@ void dump_stmt(const Stmt &stmt, int depth) {
             print_line(depth, "Return");
             dump_optional(s.value.get(), depth + 1);
         },
+        // A single-condition when prints its condition and body; other arms print patterns, then the body last.
+        [&](const WhenStmt &s) {
+            print_line(depth, s.single ? "When single" : s.subject ? "When subject" : "When");
+            if (s.subject) dump_expr(*s.subject, depth + 1);
+            if (s.single) {
+                dump_stmt(*s.arms[0].body, depth + 1);
+                return;
+            }
+
+            for (const auto &arm : s.arms) {
+                if (arm.patterns.empty()) {
+                    print_line(depth + 1, "Arm _");
+                } else if (arm.binding) {
+                    print_line(depth + 1, std::format("Arm {}", arm.binding->text));
+                } else {
+                    print_line(depth + 1, "Arm");
+                }
+                for (const auto &pattern : arm.patterns) dump_expr(*pattern, depth + 2);
+                dump_stmt(*arm.body, depth + 2);
+            }
+        },
     }, stmt.node);
 }
 

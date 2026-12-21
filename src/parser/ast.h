@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 #include <string_view>
 #include <variant>
 #include <vector>
@@ -178,8 +179,22 @@ struct ReturnStmt {
     std::unique_ptr<Expr> value;  // nullptr if no return value
 };
 
+struct WhenArm {
+    Token tok {};
+    std::vector<std::unique_ptr<Expr>> patterns {};  // empty for '_'
+    std::optional<Token> binding {};                 // subject arms only: `Num n`
+    std::unique_ptr<Stmt> body {};
+};
+
+struct WhenStmt {
+    Token tok {};
+    std::unique_ptr<Expr> subject {};  // nullptr for condition arms
+    bool single = false;               // `when [cond] => stmt`: subject is the condition, one arm
+    std::vector<WhenArm> arms {};
+};
+
 struct Stmt {
-    std::variant<VarDecl, Block, ExprStmt, AssignStmt, IncDecStmt, ReturnStmt> node;
+    std::variant<VarDecl, Block, ExprStmt, AssignStmt, IncDecStmt, ReturnStmt, WhenStmt> node;
 };
 
 }  // namespace luma

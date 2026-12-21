@@ -428,6 +428,61 @@ private:
         return stmt;
     }
 
+    std::unique_ptr<Stmt> parse_arm_body() {
+        DepthGuard guard(*this);
+        if (is_decl_start()) error_expected("statement (declarations are not allowed in a 'when' arm)");
+        return parse_stmt();
+    }
+
+    WhenArm parse_when_arm(bool subject) {
+        WhenArm arm { .tok = peek() };
+        if (!match(TokenKind::Underscore)) {
+            arm.patterns.push_back(parse_expr());
+            if (subject) {
+                while (match(TokenKind::Comma)) arm.patterns.push_back(parse_expr());
+                // No expression is followed directly by an identifier, so one here is a binding.
+                if (check(TokenKind::Ident)) arm.binding = advance();
+            }
+        }
+
+        expect(TokenKind::FatArrow, "after 'when' arm");
+        arm.body = parse_arm_body();
+        return arm;
+    }
+
+    // do/while: a 'when' needs at least one arm.
+    std::vector<WhenArm> parse_when_arms(bool subject) {
+        std::vector<WhenArm> arms;
+        do {
+            arms.push_back(parse_when_arm(subject));
+        } while (!check(TokenKind::RBrace) && !check(TokenKind::Eof));
+        expect(TokenKind::RBrace, "to close 'when'");
+        return arms;
+    }
+
+    WhenStmt parse_when_stmt() {
+        WhenStmt stmt { .tok = advance() };
+        if (match(TokenKind::LBrace)) {
+            stmt.arms = parse_when_arms(false);
+            return stmt;
+        }
+
+        if (!match(TokenKind::LBracket)) error_expected("'[' or '{' after 'when'");
+        stmt.subject = parse_expr();
+        expect(TokenKind::RBracket, "to close 'when' subject");
+
+        if (match(TokenKind::LBrace)) {
+            stmt.arms = parse_when_arms(true);
+            return stmt;
+        }
+
+        if (!match(TokenKind::FatArrow)) error_expected("'=>' or '{' after 'when' subject");
+        stmt.single = true;
+        stmt.arms.push_back(WhenArm { .tok = peek() });
+        stmt.arms.back().body = parse_arm_body();
+        return stmt;
+    }
+
     std::unique_ptr<Stmt> parse_stmt() {
         if (is_decl_start()) {
             return make_stmt(parse_var_decl());
@@ -438,6 +493,8 @@ private:
                 return make_stmt(parse_block());
             case TokenKind::Return:
                 return make_stmt(parse_return_stmt());
+            case TokenKind::When:
+                return make_stmt(parse_when_stmt());
             default: {
                 std::unique_ptr<Stmt> simple_stmt = parse_simple_stmt();
                 expect(TokenKind::Semicolon, "after statement");
