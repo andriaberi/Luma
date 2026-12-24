@@ -1,0 +1,8 @@
+int x = break;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/jump_as_expr.luma:1:9: error: expected expression, found 'break'
+//     int x = break;
+//             ^

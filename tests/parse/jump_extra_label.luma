@@ -1,0 +1,8 @@
+break a b;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/jump_extra_label.luma:1:8: error: expected ';' after 'break' or 'continue'
+//     break a b;
+//            ^

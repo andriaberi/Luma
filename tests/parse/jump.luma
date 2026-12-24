@@ -1,0 +1,11 @@
+break;
+continue;
+break rows;
+continue rows;
+
+// args: {file} -d ast
+// expect:
+// Break
+// Continue
+// Break rows
+// Continue rows

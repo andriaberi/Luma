@@ -1,0 +1,18 @@
+when [x] => break rows;
+when {
+    a => continue;
+    _ => { break; }
+}
+
+// args: {file} -d ast
+// expect:
+// When single
+//   Name x
+//   Break rows
+// When
+//   Arm
+//     Name a
+//     Continue
+//   Arm _
+//     Block
+//       Break
