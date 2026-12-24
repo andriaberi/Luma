@@ -1,0 +1,8 @@
+int s = when {};
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/empty_when_expr.luma:1:15: error: expected expression, found '}'
+//     int s = when {};
+//                   ^

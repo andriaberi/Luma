@@ -1,0 +1,25 @@
+int v = when [e] {
+    Num n => n.value;
+    Add, m.Expr.Sub => 0;
+    _ => -1;
+};
+
+// args: {file} -d ast
+// expect:
+// VarDecl int
+//   v
+//     When subject
+//       Name e
+//       Arm n
+//         Name Num
+//         Member value
+//           Name n
+//       Arm
+//         Name Add
+//         Member Sub
+//           Member Expr
+//             Name m
+//         Int 0
+//       Arm _
+//         Unary -
+//           Int 1

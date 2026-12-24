@@ -1,0 +1,8 @@
+int s = when { a => 1 };
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/when_expr_arm_semicolon.luma:1:22: error: expected ';' after 'when' value arm
+//     int s = when { a => 1 };
+//                          ^

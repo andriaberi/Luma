@@ -1,0 +1,8 @@
+int s = when [x { y: 1 } { _ => 1; };
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/when_expr_subject_close.luma:1:25: error: expected ']' to close 'when' subject
+//     int s = when [x { y: 1 } { _ => 1; };
+//                             ^

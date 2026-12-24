@@ -1,0 +1,8 @@
+int s = when { a, b => 1; };
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/when_expr_arm_arrow.luma:1:17: error: expected '=>' after 'when' arm
+//     int s = when { a, b => 1; };
+//                     ^

@@ -1,0 +1,8 @@
+int s = when { a => 1;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/when_expr_missing_brace.luma:1:23: error: expected '}' to close 'when'
+//     int s = when { a => 1;
+//                           ^

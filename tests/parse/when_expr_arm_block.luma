@@ -1,0 +1,8 @@
+int s = when { a => { 1; } };
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/when_expr_arm_block.luma:1:21: error: expected expression, found '{'
+//     int s = when { a => { 1; } };
+//                         ^

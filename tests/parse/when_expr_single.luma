@@ -1,0 +1,8 @@
+int s = when [x > 0] => 1;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/when_expr_single.luma:1:21: error: expected '{' to open 'when' arms
+//     int s = when [x > 0] => 1;
+//                         ^

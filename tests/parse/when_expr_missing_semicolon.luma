@@ -1,0 +1,9 @@
+int s = when { a => 1; _ => 2; }
+int t;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/when_expr_missing_semicolon.luma:1:33: error: expected ';' after declaration
+//     int s = when { a => 1; _ => 2; }
+//                                     ^
