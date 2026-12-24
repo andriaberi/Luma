@@ -13,6 +13,25 @@ Luma is a small systems language designed to be simple to implement. It has:
 
 Luma has no floating-point numbers, casts, overloading, or generics.
 
+## Compiler progress
+
+[![test](https://github.com/andriaberi/Luma/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/andriaberi/Luma/actions/workflows/test.yml)
+
+This document describes the whole language. The compiler, written in C++20, does not produce programs yet: it prints tokens with `-d tokens` and the syntax tree with `-d ast`.
+
+- [x] Lexer
+- [ ] Parser
+  - [x] Types and expressions, including `when` expressions
+  - [x] Variable declarations, blocks, assignments, and `return`
+  - [x] `when` statements
+  - [x] `break`, `continue`, `loop {}`, and `loop [condition] {}`
+  - [ ] Range and three-part loops
+  - [ ] `out`, `err`, and `delete`
+  - [ ] String interpolation
+  - [ ] Functions, structures, enums, and modules
+- [ ] Type checker
+- [ ] x86-64 code generation
+
 ## Contents
 
 1. [Overview](#1-overview)
