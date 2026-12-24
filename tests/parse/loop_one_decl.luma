@@ -1,0 +1,8 @@
+loop [int i = 0] { }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/loop_one_decl.luma:1:16: error: expected ';' after loop setup
+//     loop [int i = 0] { }
+//                    ^

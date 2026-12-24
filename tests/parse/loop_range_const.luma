@@ -1,0 +1,8 @@
+loop [const int i = 0 .. 9] { }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/loop_range_const.luma:1:7: error: a range loop must start with 'int name = start'
+//     loop [const int i = 0 .. 9] { }
+//           ^

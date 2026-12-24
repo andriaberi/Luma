@@ -1,0 +1,41 @@
+loop [int i = 0, j = 9; i < j; i++, j--] { }
+loop rows [i = 0, f(); i < 10; i += 2, g()] { continue rows; }
+
+// args: {file} -d ast
+// expect:
+// Loop
+//   Setup
+//     VarDecl int
+//       i
+//         Int 0
+//       j
+//         Int 9
+//   Condition
+//     Binary <
+//       Name i
+//       Name j
+//   Step
+//     IncDec ++
+//       Name i
+//     IncDec --
+//       Name j
+//   Block
+// Loop rows
+//   Setup
+//     Assign =
+//       Name i
+//       Int 0
+//     Call
+//       Name f
+//   Condition
+//     Binary <
+//       Name i
+//       Int 10
+//   Step
+//     Assign +=
+//       Name i
+//       Int 2
+//     Call
+//       Name g
+//   Block
+//     Continue rows

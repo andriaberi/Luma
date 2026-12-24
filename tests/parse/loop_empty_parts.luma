@@ -1,0 +1,31 @@
+loop [; i < 10; ] { }
+loop [;;] { }
+loop [Point p;; p.x++] { }
+
+// args: {file} -d ast
+// expect:
+// Loop
+//   Setup
+//   Condition
+//     Binary <
+//       Name i
+//       Int 10
+//   Step
+//   Block
+// Loop
+//   Setup
+//   Condition
+//     None
+//   Step
+//   Block
+// Loop
+//   Setup
+//     VarDecl Point
+//       p
+//   Condition
+//     None
+//   Step
+//     IncDec ++
+//       Member x
+//         Name p
+//   Block

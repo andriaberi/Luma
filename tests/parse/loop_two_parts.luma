@@ -1,0 +1,8 @@
+loop [int i = 0; i < 10] { }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/loop_two_parts.luma:1:24: error: loop configuration has 0, 1, or 3 parts, not 2
+//     loop [int i = 0; i < 10] { }
+//                            ^
