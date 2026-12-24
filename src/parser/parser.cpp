@@ -237,6 +237,44 @@ private:
         return make_expr(std::move(expr));
     }
 
+    // Everything before the body. Arm is WhenArm or ValueArm.
+    template <typename Arm>
+    void parse_arm_head(Arm &arm, bool subject) {
+        if (!match(TokenKind::Underscore)) {
+            arm.patterns.push_back(parse_expr());
+            if (subject) {
+                while (match(TokenKind::Comma)) arm.patterns.push_back(parse_expr());
+                // No expression is followed directly by an identifier, so one here is a binding.
+                if (check(TokenKind::Ident)) arm.binding = advance();
+            }
+        }
+
+        expect(TokenKind::FatArrow, "after 'when' arm");
+    }
+
+    ValueArm parse_value_arm(bool subject) {
+        ValueArm arm { .tok = peek() };
+        parse_arm_head(arm, subject);
+        arm.value = parse_expr();
+        expect(TokenKind::Semicolon, "after 'when' value arm");
+        return arm;
+    }
+
+    std::unique_ptr<Expr> parse_when_expr() {
+        WhenExpr expr { .tok = advance() };
+        if (match(TokenKind::LBracket)) {
+            expr.subject = parse_expr();
+            expect(TokenKind::RBracket, "to close 'when' subject");
+        }
+
+        expect(TokenKind::LBrace, "to open 'when' arms");
+        do {  // at least one arm
+            expr.arms.push_back(parse_value_arm(expr.subject != nullptr));
+        } while (!check(TokenKind::RBrace) && !check(TokenKind::Eof));
+        expect(TokenKind::RBrace, "to close 'when'");
+        return make_expr(std::move(expr));
+    }
+
     std::unique_ptr<Expr> parse_primary() {
         Token tok = peek();
 
@@ -251,6 +289,7 @@ private:
             case TokenKind::Ident:                return parse_name_or_struct_lit();
             case TokenKind::New:                  return parse_new();
             case TokenKind::In:                   return parse_in();
+            case TokenKind::When:                 return parse_when_expr();
             case TokenKind::LParen: {  // parentheses only group, so they leave no node
                 advance();
                 auto expr = parse_expr();
@@ -436,16 +475,7 @@ private:
 
     WhenArm parse_when_arm(bool subject) {
         WhenArm arm { .tok = peek() };
-        if (!match(TokenKind::Underscore)) {
-            arm.patterns.push_back(parse_expr());
-            if (subject) {
-                while (match(TokenKind::Comma)) arm.patterns.push_back(parse_expr());
-                // No expression is followed directly by an identifier, so one here is a binding.
-                if (check(TokenKind::Ident)) arm.binding = advance();
-            }
-        }
-
-        expect(TokenKind::FatArrow, "after 'when' arm");
+        parse_arm_head(arm, subject);
         arm.body = parse_arm_body();
         return arm;
     }

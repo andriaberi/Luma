@@ -45,6 +45,19 @@ void dump_optional(const Expr *expr, int depth) {
     }
 }
 
+// Arm is WhenArm or ValueArm: they differ only in the body, which the caller prints.
+template <typename Arm>
+void dump_arm_head(const Arm &arm, int depth) {
+    if (arm.patterns.empty()) {
+        print_line(depth, "Arm _");
+    } else if (arm.binding) {
+        print_line(depth, std::format("Arm {}", arm.binding->text));
+    } else {
+        print_line(depth, "Arm");
+    }
+    for (const auto &pattern : arm.patterns) dump_expr(*pattern, depth + 1);
+}
+
 void dump_expr(const Expr &expr, int depth) {
     auto line = [depth](std::string_view kind, std::string_view text = {}) {
         print_line(depth, text.empty() ? std::string(kind) : std::format("{} {}", kind, text));
@@ -114,6 +127,14 @@ void dump_expr(const Expr &expr, int depth) {
             for (const auto &target : e.targets) child(target);
         },
         [&](const Discard &e) { line("Discard", e.tok.text); },
+        [&](const WhenExpr &e) {
+            line(e.subject ? "When subject" : "When");
+            if (e.subject) child(e.subject);
+            for (const auto &arm : e.arms) {
+                dump_arm_head(arm, depth + 1);
+                dump_expr(*arm.value, depth + 2);
+            }
+        },
     }, expr.node);
 }
 
@@ -158,14 +179,7 @@ void dump_stmt(const Stmt &stmt, int depth) {
             }
 
             for (const auto &arm : s.arms) {
-                if (arm.patterns.empty()) {
-                    print_line(depth + 1, "Arm _");
-                } else if (arm.binding) {
-                    print_line(depth + 1, std::format("Arm {}", arm.binding->text));
-                } else {
-                    print_line(depth + 1, "Arm");
-                }
-                for (const auto &pattern : arm.patterns) dump_expr(*pattern, depth + 2);
+                dump_arm_head(arm, depth + 1);
                 dump_stmt(*arm.body, depth + 2);
             }
         },

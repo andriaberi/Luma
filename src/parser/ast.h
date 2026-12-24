@@ -135,9 +135,22 @@ struct Discard {
     Token tok;  // '_', only as a target of InExpr
 };
 
+struct ValueArm {
+    Token tok {};
+    std::vector<std::unique_ptr<Expr>> patterns {};  // empty for '_'
+    std::optional<Token> binding {};                 // subject arms only: `Num n`
+    std::unique_ptr<Expr> value {};
+};
+
+struct WhenExpr {
+    Token tok {};
+    std::unique_ptr<Expr> subject {};  // nullptr for condition arms
+    std::vector<ValueArm> arms {};
+};
+
 struct Expr {
     std::variant<IntLit, CharLit, StringLit, BoolLit, NullLit, Name, UnaryExpr, BinaryExpr, CallExpr, IndexExpr,
-                 SliceExpr, MemberExpr, ArrayLit, StructLit, NewArray, NewValue, InExpr, Discard>
+                 SliceExpr, MemberExpr, ArrayLit, StructLit, NewArray, NewValue, InExpr, Discard, WhenExpr>
         node;
 };
 
