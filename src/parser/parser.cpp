@@ -520,6 +520,20 @@ private:
         return stmt;
     }
 
+    LoopStmt parse_loop_stmt() {
+        LoopStmt stmt { .tok = advance() };
+        if (check(TokenKind::Ident)) stmt.label = advance();
+
+        if (match(TokenKind::LBracket)) {
+            stmt.kind = LoopKind::Condition;
+            stmt.cond = parse_expr();
+            expect(TokenKind::RBracket, "to close 'loop' condition");
+        }
+
+        stmt.body = parse_block();
+        return stmt;
+    }
+
     std::unique_ptr<Stmt> parse_stmt() {
         if (is_decl_start()) {
             return make_stmt(parse_var_decl());
@@ -535,6 +549,8 @@ private:
             case TokenKind::Break:
             case TokenKind::Continue:
                 return make_stmt(parse_jump_stmt());
+            case TokenKind::Loop:
+                return make_stmt(parse_loop_stmt());
             default: {
                 std::unique_ptr<Stmt> simple_stmt = parse_simple_stmt();
                 expect(TokenKind::Semicolon, "after statement");

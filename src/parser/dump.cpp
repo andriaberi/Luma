@@ -147,13 +147,17 @@ void dump_var_decl(const VarDecl &decl, int depth) {
     }
 }
 
+void dump_stmt(const Stmt &stmt, int depth);
+
+void dump_block(const Block &block, int depth) {
+    print_line(depth, "Block");
+    for (const auto &child : block.stmts) dump_stmt(*child, depth + 1);
+}
+
 void dump_stmt(const Stmt &stmt, int depth) {
     std::visit(Overloaded {
         [&](const VarDecl &s) { dump_var_decl(s, depth); },
-        [&](const Block &s) {
-            print_line(depth, "Block");
-            for (const auto &child : s.stmts) dump_stmt(*child, depth + 1);
-        },
+        [&](const Block &s) { dump_block(s, depth); },
         // A call or in prints as itself: the statement adds nothing to show.
         [&](const ExprStmt &s) { dump_expr(*s.expr, depth); },
         [&](const AssignStmt &s) {
@@ -187,6 +191,11 @@ void dump_stmt(const Stmt &stmt, int depth) {
             std::string text = s.tok.kind == TokenKind::Break ? "Break" : "Continue";
             if (s.label) text += std::format(" {}", s.label->text);
             print_line(depth, text);
+        },
+        [&](const LoopStmt &s) {
+            print_line(depth, s.label ? std::format("Loop {}", s.label->text) : "Loop");
+            if (s.cond) dump_expr(*s.cond, depth + 1);
+            dump_block(s.body, depth + 1);
         },
     }, stmt.node);
 }

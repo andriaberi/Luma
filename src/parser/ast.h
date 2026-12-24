@@ -211,8 +211,18 @@ struct JumpStmt {
     std::optional<Token> label {};
 };
 
+enum class LoopKind { Forever, Condition };
+
+struct LoopStmt {
+    Token tok {};
+    std::optional<Token> label {};
+    LoopKind kind = LoopKind::Forever;
+    std::unique_ptr<Expr> cond {};  // nullptr for forever loops
+    Block body {};
+};
+
 struct Stmt {
-    std::variant<VarDecl, Block, ExprStmt, AssignStmt, IncDecStmt, ReturnStmt, WhenStmt, JumpStmt> node;
+    std::variant<VarDecl, Block, ExprStmt, AssignStmt, IncDecStmt, ReturnStmt, WhenStmt, JumpStmt, LoopStmt> node;
 };
 
 }  // namespace luma
