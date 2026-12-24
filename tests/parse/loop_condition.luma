@@ -1,0 +1,30 @@
+loop [i < 10] { i++; }
+loop rows [in[path](c) == 1] { n++; }
+loop [Point { x: 1 }.x > 0] { }
+
+// args: {file} -d ast
+// expect:
+// Loop
+//   Binary <
+//     Name i
+//     Int 10
+//   Block
+//     IncDec ++
+//       Name i
+// Loop rows
+//   Binary ==
+//     In
+//       Name path
+//       Name c
+//     Int 1
+//   Block
+//     IncDec ++
+//       Name n
+// Loop
+//   Binary >
+//     Member x
+//       StructLit Point
+//         x
+//           Int 1
+//     Int 0
+//   Block

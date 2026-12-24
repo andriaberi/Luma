@@ -1,0 +1,15 @@
+loop { }
+loop rows { f(); continue rows; }
+x++;
+
+// args: {file} -d ast
+// expect:
+// Loop
+//   Block
+// Loop rows
+//   Block
+//     Call
+//       Name f
+//     Continue rows
+// IncDec ++
+//   Name x

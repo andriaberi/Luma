@@ -1,0 +1,8 @@
+loop [] { }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/empty_loop_config.luma:1:7: error: expected expression, found ']'
+//     loop [] { }
+//           ^

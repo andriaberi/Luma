@@ -1,0 +1,24 @@
+loop rows [r < 3] {
+    loop {
+        when [done] => break rows;
+        when [skip] => loop { break; }
+    }
+}
+
+// args: {file} -d ast
+// expect:
+// Loop rows
+//   Binary <
+//     Name r
+//     Int 3
+//   Block
+//     Loop
+//       Block
+//         When single
+//           Name done
+//           Break rows
+//         When single
+//           Name skip
+//           Loop
+//             Block
+//               Break

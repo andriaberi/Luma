@@ -1,0 +1,8 @@
+int x = loop { };
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/loop_as_expr.luma:1:9: error: expected expression, found 'loop'
+//     int x = loop { };
+//             ^
