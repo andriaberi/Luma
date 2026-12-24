@@ -206,8 +206,13 @@ struct WhenStmt {
     std::vector<WhenArm> arms {};
 };
 
+struct JumpStmt {
+    Token tok {};  // 'break' or 'continue'
+    std::optional<Token> label {};
+};
+
 struct Stmt {
-    std::variant<VarDecl, Block, ExprStmt, AssignStmt, IncDecStmt, ReturnStmt, WhenStmt> node;
+    std::variant<VarDecl, Block, ExprStmt, AssignStmt, IncDecStmt, ReturnStmt, WhenStmt, JumpStmt> node;
 };
 
 }  // namespace luma

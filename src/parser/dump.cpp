@@ -183,6 +183,11 @@ void dump_stmt(const Stmt &stmt, int depth) {
                 dump_stmt(*arm.body, depth + 2);
             }
         },
+        [&](const JumpStmt &s) {
+            std::string text = s.tok.kind == TokenKind::Break ? "Break" : "Continue";
+            if (s.label) text += std::format(" {}", s.label->text);
+            print_line(depth, text);
+        },
     }, stmt.node);
 }
 

@@ -513,6 +513,13 @@ private:
         return stmt;
     }
 
+    JumpStmt parse_jump_stmt() {
+        JumpStmt stmt { .tok = advance() };
+        if (check(TokenKind::Ident)) stmt.label = advance();
+        expect(TokenKind::Semicolon, "after 'break' or 'continue'");
+        return stmt;
+    }
+
     std::unique_ptr<Stmt> parse_stmt() {
         if (is_decl_start()) {
             return make_stmt(parse_var_decl());
@@ -525,6 +532,9 @@ private:
                 return make_stmt(parse_return_stmt());
             case TokenKind::When:
                 return make_stmt(parse_when_stmt());
+            case TokenKind::Break:
+            case TokenKind::Continue:
+                return make_stmt(parse_jump_stmt());
             default: {
                 std::unique_ptr<Stmt> simple_stmt = parse_simple_stmt();
                 expect(TokenKind::Semicolon, "after statement");
