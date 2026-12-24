@@ -385,7 +385,8 @@ private:
 
     // Declarations
 
-    VarDecl parse_var_decl() {
+    // Without the ';', since a range loop's declaration is followed by '..' instead.
+    VarDecl parse_decl_body() {
         Token tok = peek();
         bool is_const = match(TokenKind::Const);
         VarDecl decl { .tok = tok, .is_const = is_const, .type = parse_type() };
@@ -396,8 +397,12 @@ private:
             decl.inits.push_back(match(TokenKind::Assign) ? parse_expr() : nullptr);
         } while (match(TokenKind::Comma));
 
-        expect(TokenKind::Semicolon, "after declaration");
+        return decl;
+    }
 
+    VarDecl parse_var_decl() {
+        VarDecl decl = parse_decl_body();
+        expect(TokenKind::Semicolon, "after declaration");
         return decl;
     }
 
@@ -442,8 +447,8 @@ private:
         return block;
     }
 
-    std::unique_ptr<Stmt> parse_simple_stmt() {
-        std::unique_ptr<Expr> target = parse_expr();
+    // Takes a parsed first expression, since a loop must see what follows it to tell a condition from a statement.
+    std::unique_ptr<Stmt> finish_simple_stmt(std::unique_ptr<Expr> target) {
         if (check(TokenKind::Inc) || check(TokenKind::Dec)) {
             return make_stmt(IncDecStmt { advance(), std::move(target) });
         }
@@ -460,6 +465,8 @@ private:
 
         return make_stmt(AssignStmt { op, std::move(target), std::move(value) });
     }
+
+    std::unique_ptr<Stmt> parse_simple_stmt() { return finish_simple_stmt(parse_expr()); }
 
     ReturnStmt parse_return_stmt() {
         ReturnStmt stmt { advance(), (check(TokenKind::Semicolon) ? nullptr : parse_expr()) };
@@ -520,14 +527,54 @@ private:
         return stmt;
     }
 
+    // Rule 4: the token after the first part decides between a condition, a range and three parts.
+    void parse_loop_config(LoopStmt &stmt) {
+        if (is_decl_start()) {
+            VarDecl decl = parse_decl_body();
+            if (match(TokenKind::DotDot)) {
+                if (decl.tok.kind != TokenKind::Int || decl.names.size() != 1 || !decl.inits[0]) {
+                    throw CompileError { decl.tok.line, decl.tok.col,
+                                         "a range loop must start with 'int name = start'" };
+                }
+                stmt.kind = LoopKind::Range;
+                stmt.setup.push_back(make_stmt(std::move(decl)));
+                stmt.end = parse_expr();
+                return;
+            }
+            stmt.setup.push_back(make_stmt(std::move(decl)));
+        } else if (!check(TokenKind::Semicolon)) {
+            auto expr = parse_expr();
+            if (check(TokenKind::RBracket)) {
+                stmt.kind = LoopKind::Condition;
+                stmt.cond = std::move(expr);
+                return;
+            }
+            stmt.setup.push_back(finish_simple_stmt(std::move(expr)));
+            while (match(TokenKind::Comma)) stmt.setup.push_back(parse_simple_stmt());
+        }
+
+        stmt.kind = LoopKind::ThreePart;
+        expect(TokenKind::Semicolon, "after loop setup");
+        if (!check(TokenKind::Semicolon) && !check(TokenKind::RBracket)) stmt.cond = parse_expr();
+        if (check(TokenKind::RBracket)) {
+            throw CompileError { peek().line, peek().col, "loop configuration has 0, 1, or 3 parts, not 2" };
+        }
+        expect(TokenKind::Semicolon, "after loop condition");
+
+        if (!check(TokenKind::RBracket)) {
+            do {
+                stmt.step.push_back(parse_simple_stmt());
+            } while (match(TokenKind::Comma));
+        }
+    }
+
     LoopStmt parse_loop_stmt() {
         LoopStmt stmt { .tok = advance() };
         if (check(TokenKind::Ident)) stmt.label = advance();
 
         if (match(TokenKind::LBracket)) {
-            stmt.kind = LoopKind::Condition;
-            stmt.cond = parse_expr();
-            expect(TokenKind::RBracket, "to close 'loop' condition");
+            parse_loop_config(stmt);
+            expect(TokenKind::RBracket, "to close 'loop' configuration");
         }
 
         stmt.body = parse_block();

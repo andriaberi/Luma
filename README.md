@@ -25,7 +25,7 @@ This document describes the whole language. The compiler, written in C++20, does
   - [x] Variable declarations, blocks, assignments, and `return`
   - [x] `when` statements
   - [x] `break`, `continue`, `loop {}`, and `loop [condition] {}`
-  - [ ] Range and three-part loops
+  - [x] Range and three-part loops
   - [ ] `out`, `err`, and `delete`
   - [ ] String interpolation
   - [ ] Functions, structures, enums, and modules

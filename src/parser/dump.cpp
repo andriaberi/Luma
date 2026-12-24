@@ -194,7 +194,20 @@ void dump_stmt(const Stmt &stmt, int depth) {
         },
         [&](const LoopStmt &s) {
             print_line(depth, s.label ? std::format("Loop {}", s.label->text) : "Loop");
-            if (s.cond) dump_expr(*s.cond, depth + 1);
+            if (s.kind == LoopKind::Condition) dump_expr(*s.cond, depth + 1);
+            if (s.kind == LoopKind::Range) {
+                print_line(depth + 1, "Range");
+                dump_stmt(*s.setup[0], depth + 2);
+                dump_expr(*s.end, depth + 2);
+            }
+            if (s.kind == LoopKind::ThreePart) {
+                print_line(depth + 1, "Setup");
+                for (const auto &child : s.setup) dump_stmt(*child, depth + 2);
+                print_line(depth + 1, "Condition");
+                dump_optional(s.cond.get(), depth + 2);
+                print_line(depth + 1, "Step");
+                for (const auto &child : s.step) dump_stmt(*child, depth + 2);
+            }
             dump_block(s.body, depth + 1);
         },
     }, stmt.node);

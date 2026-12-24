@@ -211,13 +211,16 @@ struct JumpStmt {
     std::optional<Token> label {};
 };
 
-enum class LoopKind { Forever, Condition };
+enum class LoopKind { Forever, Condition, Range, ThreePart };
 
 struct LoopStmt {
     Token tok {};
     std::optional<Token> label {};
     LoopKind kind = LoopKind::Forever;
-    std::unique_ptr<Expr> cond {};  // nullptr for forever loops
+    std::vector<std::unique_ptr<Stmt>> setup {};  // Range: only `int i = start`
+    std::unique_ptr<Expr> end {};                 // Range only
+    std::unique_ptr<Expr> cond {};                // nullptr if none
+    std::vector<std::unique_ptr<Stmt>> step {};
     Block body {};
 };
 
