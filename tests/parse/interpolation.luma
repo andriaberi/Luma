@@ -1,0 +1,34 @@
+{
+    out("Hi, ${name}!\n");
+    out("${a}${b}");
+    err("error: ${code + 1}");
+    out["log.txt", true]("n = ${a[i].b}");
+}
+
+// args: {file} -d ast
+// expect:
+// Block
+//   Out
+//     Interpolated
+//       Text Hi, 
+//       Name name
+//       Text !\n
+//   Out
+//     Interpolated
+//       Name a
+//       Name b
+//   Err
+//     Interpolated
+//       Text error: 
+//       Binary +
+//         Name code
+//         Int 1
+//   Out
+//     String "log.txt"
+//     Bool true
+//     Interpolated
+//       Text n = 
+//       Member b
+//         Index
+//           Name a
+//           Name i

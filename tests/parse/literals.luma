@@ -8,7 +8,7 @@ long g = 0xFFFFFFFFFFFFFFFFL;
 char h = 'a';
 char i = '\n';
 char j = '\xFF';
-[]char k = "a\tb ${x}";
+[]char k = "a\tb \${x}";
 bool l = true;
 bool m = false;
 @int n = null;
@@ -49,7 +49,7 @@ bool m = false;
 //     Char '\xFF'
 // VarDecl []char
 //   k
-//     String "a\tb ${x}"
+//     String "a\tb \${x}"
 // VarDecl bool
 //   l
 //     Bool true

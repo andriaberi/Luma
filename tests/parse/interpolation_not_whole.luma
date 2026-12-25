@@ -1,0 +1,8 @@
+out("${x}"[0 .. 1]);
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/interpolation_not_whole.luma:1:11: error: expected ')' after text
+//     out("${x}"[0 .. 1]);
+//               ^

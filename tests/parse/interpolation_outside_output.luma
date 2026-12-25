@@ -1,0 +1,8 @@
+[]char s = "b ${x}";
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/interpolation_outside_output.luma:1:15: error: interpolation is only allowed as the text of 'out' or 'err'
+//     []char s = "b ${x}";
+//                   ^

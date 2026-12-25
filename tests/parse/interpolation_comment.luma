@@ -1,0 +1,8 @@
+out("${x // y}");
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/interpolation_comment.luma:1:9: error: expected '}' after interpolated expression
+//     out("${x // y}");
+//             ^

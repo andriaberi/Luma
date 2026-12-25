@@ -1,0 +1,8 @@
+out("${}");
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/interpolation_empty.luma:1:8: error: expected expression, found '}'
+//     out("${}");
+//            ^

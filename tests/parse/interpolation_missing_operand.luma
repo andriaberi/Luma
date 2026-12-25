@@ -1,0 +1,10 @@
+{
+    out("ab ${1 +}");
+}
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/interpolation_missing_operand.luma:2:18: error: expected expression, found '}'
+//         out("ab ${1 +}");
+//                      ^
