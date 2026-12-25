@@ -589,6 +589,27 @@ private:
         return stmt;
     }
 
+    void parse_output_params(OutputStmt &stmt) {
+        if (!match(TokenKind::LBracket)) return;
+
+        stmt.path = parse_expr();
+        if (match(TokenKind::Comma)) stmt.overwrite = parse_expr();
+        expect(TokenKind::RBracket, "after 'out' configuration");
+    }
+
+    OutputStmt parse_output_stmt() {
+        OutputStmt stmt { .tok = advance() };
+        bool is_out = stmt.tok.kind == TokenKind::Out;
+
+        if (is_out) parse_output_params(stmt);
+
+        expect(TokenKind::LParen, is_out ? "after 'out'" : "after 'err'");
+        stmt.text = parse_expr();
+        expect(TokenKind::RParen, "after text");
+        expect(TokenKind::Semicolon, is_out ? "after 'out' statement" : "after 'err' statement");
+        return stmt;
+    }
+
     std::unique_ptr<Stmt> parse_stmt() {
         if (is_decl_start()) {
             return make_stmt(parse_var_decl());
@@ -608,6 +629,9 @@ private:
                 return make_stmt(parse_loop_stmt());
             case TokenKind::Delete:
                 return make_stmt(parse_delete_stmt());
+            case TokenKind::Out:
+            case TokenKind::Err:
+                return make_stmt(parse_output_stmt());
             default: {
                 std::unique_ptr<Stmt> simple_stmt = parse_simple_stmt();
                 expect(TokenKind::Semicolon, "after statement");

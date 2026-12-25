@@ -229,8 +229,16 @@ struct DeleteStmt {
     std::unique_ptr<Expr> target {};
 };
 
+struct OutputStmt {
+    Token tok {};                        // 'out' or 'err'
+    std::unique_ptr<Expr> path {};       // out only, nullptr if none
+    std::unique_ptr<Expr> overwrite {};  // out only, nullptr if none
+    std::unique_ptr<Expr> text {};
+};
+
 struct Stmt {
-    std::variant<VarDecl, Block, ExprStmt, AssignStmt, IncDecStmt, ReturnStmt, WhenStmt, JumpStmt, LoopStmt, DeleteStmt> node;
+    std::variant<VarDecl, Block, ExprStmt, AssignStmt, IncDecStmt, ReturnStmt, WhenStmt, JumpStmt, LoopStmt,
+                 DeleteStmt, OutputStmt> node;
 };
 
 }  // namespace luma

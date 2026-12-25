@@ -214,6 +214,13 @@ void dump_stmt(const Stmt &stmt, int depth) {
             print_line(depth, "Delete");
             dump_expr(*s.target, depth + 1);
         },
+        // The text is always last, after the path and overwrite flag if present.
+        [&](const OutputStmt &s) {
+            print_line(depth, s.tok.kind == TokenKind::Out ? "Out" : "Err");
+            if (s.path) dump_expr(*s.path, depth + 1);
+            if (s.overwrite) dump_expr(*s.overwrite, depth + 1);
+            dump_expr(*s.text, depth + 1);
+        },
     }, stmt.node);
 }
 
