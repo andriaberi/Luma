@@ -1,0 +1,8 @@
+out
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/eof_after_out.luma:1:4: error: expected '(' after 'out'
+//     out
+//        ^

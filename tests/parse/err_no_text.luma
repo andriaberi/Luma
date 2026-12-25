@@ -1,0 +1,8 @@
+err();
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/err_no_text.luma:1:5: error: expected expression, found ')'
+//     err();
+//         ^

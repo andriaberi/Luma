@@ -1,0 +1,8 @@
+{ out(x) }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/out_missing_semicolon.luma:1:9: error: expected ';' after 'out' statement
+//     { out(x) }
+//             ^

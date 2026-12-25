@@ -1,0 +1,8 @@
+err(x
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/eof_in_err.luma:1:6: error: expected ')' after text
+//     err(x
+//          ^

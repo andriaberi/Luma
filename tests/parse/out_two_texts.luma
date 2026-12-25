@@ -1,0 +1,8 @@
+out(a, b);
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/out_two_texts.luma:1:6: error: expected ')' after text
+//     out(a, b);
+//          ^

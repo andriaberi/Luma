@@ -1,0 +1,12 @@
+{
+    err("bad\n");
+    err(msg);
+}
+
+// args: {file} -d ast
+// expect:
+// Block
+//   Err
+//     String "bad\n"
+//   Err
+//     Name msg
