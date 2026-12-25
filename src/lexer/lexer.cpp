@@ -42,7 +42,9 @@ bool is_reserved(std::string_view text) {
 
 class Lexer {
 public:
-    explicit Lexer(const Source &src) : src_(src), p_(src.text.c_str()), line_start_(p_) {}
+    // text starts at line:col of its source.
+    Lexer(std::string_view text, int line, int col)
+        : p_(text.data()), end_(p_ + text.size()), line_start_(p_ - (col - 1)), line_(line) {}
 
     // Next token, or TokenKind::Eof at the end (and on every call after that).
     Token next() {
@@ -117,12 +119,12 @@ public:
 private:
     // Reading characters
 
-    bool at_end() const { return p_ >= src_.text.c_str() + src_.text.size(); }
+    bool at_end() const { return p_ >= end_; }
 
-    // At the end this is std::string's terminating '\0', so character-class loops stop there.
-    char peek() const { return *p_; }
+    // '\0' at the end, so character-class loops stop there.
+    char peek() const { return at_end() ? '\0' : *p_; }
 
-    char peek_next() const { return at_end() ? '\0' : p_[1]; }
+    char peek_next() const { return end_ - p_ < 2 ? '\0' : p_[1]; }
 
     char advance() {
         char c = *p_++;
@@ -269,16 +271,20 @@ private:
         }
     }
 
-    const Source &src_;
     const char *p_;
+    const char *end_;
     const char *line_start_;  // col = p_ - line_start_ + 1
-    int line_ = 1;
+    int line_;
 };
 
 }  // namespace
 
 std::vector<Token> tokenize(const Source &src) {
-    Lexer lex(src);
+    return tokenize(src.text, 1, 1);
+}
+
+std::vector<Token> tokenize(std::string_view text, int line, int col) {
+    Lexer lex(text, line, col);
     std::vector<Token> toks;
     do {
         toks.push_back(lex.next());
