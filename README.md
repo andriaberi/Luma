@@ -21,16 +21,21 @@ This document describes the whole language. The compiler, written in C++20, does
 
 - [x] Lexer
 - [x] Parser
-  - [x] Types and expressions, including `when` expressions
-  - [x] Variable declarations, blocks, assignments, and `return`
-  - [x] `when` statements
-  - [x] `break`, `continue`, `loop {}`, and `loop [condition] {}`
-  - [x] Range and three-part loops
-  - [x] `out`, `err`, and `delete`
-  - [x] String interpolation
-  - [x] Functions, structures, enums, and modules
 - [ ] Type checker
+  - [ ] Names, scopes, and loop labels
+  - [ ] Expression types, conversions, and assignment
+  - [ ] Constants and array sizes
+  - [ ] Structures, enums, and exhaustive `when`
+  - [ ] Missing returns and unreachable code
+  - [ ] Modules
 - [ ] x86-64 code generation
+  - [ ] Functions, arithmetic, `when`, and loops
+  - [ ] Output, and building an executable
+  - [ ] Arrays, slices, structures, enums, and pointers
+  - [ ] Runtime errors
+  - [ ] `new` and `delete`
+  - [ ] Input, files, and command-line arguments
+  - [ ] Modules
 
 ## Contents
 
