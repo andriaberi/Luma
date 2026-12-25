@@ -1,0 +1,8 @@
+x = delete p;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/delete_as_expr.luma:1:5: error: expected expression, found 'delete'
+//     x = delete p;
+//         ^

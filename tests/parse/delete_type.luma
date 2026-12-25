@@ -1,0 +1,8 @@
+delete int;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/delete_type.luma:1:8: error: expected expression, found 'int'
+//     delete int;
+//            ^

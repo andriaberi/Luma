@@ -1,0 +1,8 @@
+when [x] => delete p;
+
+// args: {file} -d ast
+// expect:
+// When single
+//   Name x
+//   Delete
+//     Name p

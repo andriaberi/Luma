@@ -1,0 +1,8 @@
+delete p, q;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/delete_two_targets.luma:1:9: error: expected ';' after 'delete' statement
+//     delete p, q;
+//             ^
