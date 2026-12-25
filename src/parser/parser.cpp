@@ -21,6 +21,9 @@ public:
     explicit Parser(const Source &src) : toks_(tokenize(src)) {}
 
 private:
+    // For an interpolated expression: depth is the nesting around it.
+    Parser(std::vector<Token> toks, int depth) : toks_(std::move(toks)), depth_(depth) {}
+
     // Reading tokens
 
     // At or past the end, returns the Eof token instead of reading out of bounds.
@@ -275,13 +278,24 @@ private:
         return make_expr(std::move(expr));
     }
 
+    // An interpolated string is only valid as a whole output text, which parse_output_text reads.
+    std::unique_ptr<Expr> parse_string_lit() {
+        Token tok = advance();
+        size_t i = find_interpolation(tok.text, 0);
+        if (i != std::string_view::npos) {
+            throw CompileError { tok.line, tok.col + static_cast<int>(i),
+                                 "interpolation is only allowed as the text of 'out' or 'err'" };
+        }
+        return make_expr(StringLit { tok });
+    }
+
     std::unique_ptr<Expr> parse_primary() {
         Token tok = peek();
 
         switch (tok.kind) {
             case TokenKind::Integer:   advance(); return make_expr(IntLit { tok });
             case TokenKind::Character: advance(); return make_expr(CharLit { tok });
-            case TokenKind::String:    advance(); return make_expr(StringLit { tok });
+            case TokenKind::String:               return parse_string_lit();
             case TokenKind::True:
             case TokenKind::False:     advance(); return make_expr(BoolLit { tok });
             case TokenKind::Null:      advance(); return make_expr(NullLit { tok });
@@ -382,6 +396,65 @@ private:
     }
 
     std::unique_ptr<Expr> parse_expr() { return parse_binary(1); }
+
+    // Interpolation
+
+    // Index of the first "${" in text at or after i, or npos.
+    static size_t find_interpolation(std::string_view text, size_t i) {
+        while (i < text.size()) {
+            if (text.substr(i).starts_with("${")) return i;
+            i += text[i] == '\\' ? 2 : 1;  // "\${" is plain text
+        }
+        return std::string_view::npos;
+    }
+
+    // Index of the '}' that closes the interpolation whose expression starts at i. The lexer made sure there is one.
+    static size_t interpolation_end(std::string_view text, size_t i) {
+        while (text[i] != '}') {
+            if (text[i] == '\'') {  // a character literal may hold a '}'
+                i += text[i + 1] == '\\' ? 3 : 2;
+                while (text[i] != '\'') i++;
+            }
+            i++;
+        }
+        return i;
+    }
+
+    std::unique_ptr<Expr> parse_interpolated_string() {
+        Token tok = advance();
+        InterpolatedString str { .tok = tok };
+
+        auto slice = [&](size_t start, size_t end) {
+            Token part = tok;
+            part.text = tok.text.substr(start, end - start);
+            part.col += static_cast<int>(start);
+            return part;
+        };
+        auto add_text = [&](size_t start, size_t end) {
+            if (start < end) str.parts.push_back(make_expr(TextPart { slice(start, end) }));
+        };
+
+        size_t pos = 1;  // after the opening quote
+        size_t start;
+        while ((start = find_interpolation(tok.text, pos)) != std::string_view::npos) {
+            add_text(pos, start);
+            pos = interpolation_end(tok.text, start + 2) + 1;
+
+            // The '}' is included so that errors at the end of the expression name it.
+            Token code = slice(start + 2, pos);
+            Parser inner(tokenize(code.text, code.line, code.col), depth_);
+            str.parts.push_back(inner.parse_expr());
+            inner.expect(TokenKind::RBrace, "after interpolated expression");
+        }
+        add_text(pos, tok.text.size() - 1);
+
+        return make_expr(std::move(str));
+    }
+
+    std::unique_ptr<Expr> parse_output_text() {
+        bool interpolated = check(TokenKind::String) && find_interpolation(peek().text, 0) != std::string_view::npos;
+        return interpolated ? parse_interpolated_string() : parse_expr();
+    }
 
     // Declarations
 
@@ -604,7 +677,7 @@ private:
         if (is_out) parse_output_params(stmt);
 
         expect(TokenKind::LParen, is_out ? "after 'out'" : "after 'err'");
-        stmt.text = parse_expr();
+        stmt.text = parse_output_text();
         expect(TokenKind::RParen, "after text");
         expect(TokenKind::Semicolon, is_out ? "after 'out' statement" : "after 'err' statement");
         return stmt;

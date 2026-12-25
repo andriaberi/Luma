@@ -27,7 +27,7 @@ This document describes the whole language. The compiler, written in C++20, does
   - [x] `break`, `continue`, `loop {}`, and `loop [condition] {}`
   - [x] Range and three-part loops
   - [x] `out`, `err`, and `delete`
-  - [ ] String interpolation
+  - [x] String interpolation
   - [ ] Functions, structures, enums, and modules
 - [ ] Type checker
 - [ ] x86-64 code generation

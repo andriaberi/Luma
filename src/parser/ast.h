@@ -135,6 +135,15 @@ struct Discard {
     Token tok;  // '_', only as a target of InExpr
 };
 
+struct TextPart {
+    Token tok;  // raw text, escapes not decoded; only in an InterpolatedString
+};
+
+struct InterpolatedString {
+    Token tok {};
+    std::vector<std::unique_ptr<Expr>> parts {};  // TextPart or any expression, in order
+};
+
 struct ValueArm {
     Token tok {};
     std::vector<std::unique_ptr<Expr>> patterns {};  // empty for '_'
@@ -150,7 +159,8 @@ struct WhenExpr {
 
 struct Expr {
     std::variant<IntLit, CharLit, StringLit, BoolLit, NullLit, Name, UnaryExpr, BinaryExpr, CallExpr, IndexExpr,
-                 SliceExpr, MemberExpr, ArrayLit, StructLit, NewArray, NewValue, InExpr, Discard, WhenExpr>
+                 SliceExpr, MemberExpr, ArrayLit, StructLit, NewArray, NewValue, InExpr, Discard, WhenExpr,
+                 TextPart, InterpolatedString>
         node;
 };
 

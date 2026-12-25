@@ -127,6 +127,11 @@ void dump_expr(const Expr &expr, int depth) {
             for (const auto &target : e.targets) child(target);
         },
         [&](const Discard &e) { line("Discard", e.tok.text); },
+        [&](const TextPart &e) { line("Text", e.tok.text); },
+        [&](const InterpolatedString &e) {
+            line("Interpolated");
+            for (const auto &part : e.parts) child(part);
+        },
         [&](const WhenExpr &e) {
             line(e.subject ? "When subject" : "When");
             if (e.subject) child(e.subject);
