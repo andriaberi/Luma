@@ -8,6 +8,6 @@
 namespace luma {
 
 // Throws CompileError on the first syntax error.
-std::vector<std::unique_ptr<Stmt>> parse(const Source &src);
+std::vector<Decl> parse(const Source &src);
 
 }  // namespace luma

@@ -683,6 +683,25 @@ private:
         return stmt;
     }
 
+    FnDecl parse_fn_decl() {
+        FnDecl decl { .tok = advance() };
+        decl.name = expect(TokenKind::Ident, "after 'fn'");
+
+        expect(TokenKind::LParen, "after function name");
+        if (!check(TokenKind::RParen)) {
+            do {
+                Param param { .type = parse_type() };
+                param.name = expect(TokenKind::Ident, "after parameter type");
+                decl.params.push_back(std::move(param));
+            } while (match(TokenKind::Comma));
+        }
+        expect(TokenKind::RParen, "after parameters");
+
+        if (match(TokenKind::Arrow)) decl.result = parse_type();
+        decl.body = parse_block();
+        return decl;
+    }
+
     std::unique_ptr<Stmt> parse_stmt() {
         if (is_decl_start()) {
             return make_stmt(parse_var_decl());
@@ -716,10 +735,16 @@ private:
 public:
     // Program
 
-    std::vector<std::unique_ptr<Stmt>> parse_program() {
-        std::vector<std::unique_ptr<Stmt>> stmts;
-        while (!check(TokenKind::Eof)) stmts.push_back(parse_stmt());
-        return stmts;
+    std::vector<Decl> parse_program() {
+        std::vector<Decl> decls;
+        while (!check(TokenKind::Eof)) {
+            if (check(TokenKind::Fn)) {
+                decls.push_back(Decl { parse_fn_decl() });
+            } else {
+                decls.push_back(Decl { parse_stmt() });
+            }
+        }
+        return decls;
     }
 
 private:
@@ -732,7 +757,7 @@ private:
 
 }  // namespace
 
-std::vector<std::unique_ptr<Stmt>> parse(const Source &src) {
+std::vector<Decl> parse(const Source &src) {
     return Parser(src).parse_program();
 }
 

@@ -251,4 +251,24 @@ struct Stmt {
                  DeleteStmt, OutputStmt> node;
 };
 
+// Top level
+
+struct Param {
+    std::unique_ptr<TypeSpec> type {};
+    Token name {};
+};
+
+struct FnDecl {
+    Token tok {};  // 'fn'
+    Token name {};
+    std::vector<Param> params {};
+    std::unique_ptr<TypeSpec> result {};  // nullptr if it returns nothing
+    Block body {};
+};
+
+struct Decl {
+    // shortcut: any statement is allowed at the top level; becomes VarDecl once parse_program takes only declarations.
+    std::variant<FnDecl, std::unique_ptr<Stmt>> node;
+};
+
 }  // namespace luma
