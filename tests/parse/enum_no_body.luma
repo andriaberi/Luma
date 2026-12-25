@@ -1,0 +1,8 @@
+enum E;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/enum_no_body.luma:1:7: error: expected '{' to open variants
+//     enum E;
+//           ^

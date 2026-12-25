@@ -1,0 +1,8 @@
+enum E { A { int x } }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/enum_field_missing_semicolon.luma:1:19: error: expected ';' after declaration
+//     enum E { A { int x } }
+//                       ^

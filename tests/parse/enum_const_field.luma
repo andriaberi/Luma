@@ -1,0 +1,8 @@
+enum E { A { const int x; } }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/enum_const_field.luma:1:14: error: expected type, found 'const'
+//     enum E { A { const int x; } }
+//                  ^

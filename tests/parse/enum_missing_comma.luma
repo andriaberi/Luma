@@ -1,0 +1,8 @@
+enum E { A B }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/enum_missing_comma.luma:1:11: error: expected '}' to close variants
+//     enum E { A B }
+//               ^

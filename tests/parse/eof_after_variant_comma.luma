@@ -1,0 +1,8 @@
+enum E { A,
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/eof_after_variant_comma.luma:9:1: error: expected variant name, found end of file
+//     
+//     ^

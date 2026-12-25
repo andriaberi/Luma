@@ -1,0 +1,32 @@
+enum Color { Red, Green, Blue }
+
+enum Shape {
+    Circle { int r; },
+    Rect { int w, h = 1; []char name; },
+    Point {},
+    Empty,
+}
+
+fn main() {}
+
+// args: {file} -d ast
+// expect:
+// EnumDecl Color
+//   Variant Red
+//   Variant Green
+//   Variant Blue
+// EnumDecl Shape
+//   Variant Circle
+//     VarDecl int
+//       r
+//   Variant Rect
+//     VarDecl int
+//       w
+//       h
+//         Int 1
+//     VarDecl []char
+//       name
+//   Variant Point
+//   Variant Empty
+// FnDecl main
+//   Block

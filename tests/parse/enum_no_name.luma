@@ -1,0 +1,8 @@
+enum { A }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/enum_no_name.luma:1:5: error: expected identifier after 'enum'
+//     enum { A }
+//         ^

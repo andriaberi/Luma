@@ -1,0 +1,8 @@
+enum E { A,, B }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/enum_double_comma.luma:1:12: error: expected variant name, found ','
+//     enum E { A,, B }
+//                ^

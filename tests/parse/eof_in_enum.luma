@@ -1,0 +1,8 @@
+enum E { A
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/eof_in_enum.luma:1:11: error: expected '}' to close variants
+//     enum E { A
+//               ^

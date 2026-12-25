@@ -1,0 +1,10 @@
+fn f() {
+    enum E { A }
+}
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/enum_in_fn.luma:2:5: error: expected expression, found 'enum'
+//         enum E { A }
+//         ^

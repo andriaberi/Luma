@@ -1,0 +1,8 @@
+enum E { 5 }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/enum_bad_variant.luma:1:10: error: expected variant name, found '5'
+//     enum E { 5 }
+//              ^
