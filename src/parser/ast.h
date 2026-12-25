@@ -266,9 +266,15 @@ struct FnDecl {
     Block body {};
 };
 
+struct StructDecl {
+    Token tok {};  // 'struct'
+    Token name {};
+    std::vector<VarDecl> fields {};  // one per field line, never const
+};
+
 struct Decl {
     // shortcut: any statement is allowed at the top level; becomes VarDecl once parse_program takes only declarations.
-    std::variant<FnDecl, std::unique_ptr<Stmt>> node;
+    std::variant<FnDecl, StructDecl, std::unique_ptr<Stmt>> node;
 };
 
 }  // namespace luma

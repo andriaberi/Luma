@@ -683,25 +683,6 @@ private:
         return stmt;
     }
 
-    FnDecl parse_fn_decl() {
-        FnDecl decl { .tok = advance() };
-        decl.name = expect(TokenKind::Ident, "after 'fn'");
-
-        expect(TokenKind::LParen, "after function name");
-        if (!check(TokenKind::RParen)) {
-            do {
-                Param param { .type = parse_type() };
-                param.name = expect(TokenKind::Ident, "after parameter type");
-                decl.params.push_back(std::move(param));
-            } while (match(TokenKind::Comma));
-        }
-        expect(TokenKind::RParen, "after parameters");
-
-        if (match(TokenKind::Arrow)) decl.result = parse_type();
-        decl.body = parse_block();
-        return decl;
-    }
-
     std::unique_ptr<Stmt> parse_stmt() {
         if (is_decl_start()) {
             return make_stmt(parse_var_decl());
@@ -732,6 +713,45 @@ private:
         }
     }
 
+    // Top level
+
+    FnDecl parse_fn_decl() {
+        FnDecl decl { .tok = advance() };
+        decl.name = expect(TokenKind::Ident, "after 'fn'");
+
+        expect(TokenKind::LParen, "after function name");
+        if (!check(TokenKind::RParen)) {
+            do {
+                Param param { .type = parse_type() };
+                param.name = expect(TokenKind::Ident, "after parameter type");
+                decl.params.push_back(std::move(param));
+            } while (match(TokenKind::Comma));
+        }
+        expect(TokenKind::RParen, "after parameters");
+
+        if (match(TokenKind::Arrow)) decl.result = parse_type();
+        decl.body = parse_block();
+        return decl;
+    }
+
+    std::vector<VarDecl> parse_fields() {
+        std::vector<VarDecl> fields;
+        expect(TokenKind::LBrace, "to open fields");
+        while (!check(TokenKind::RBrace) && !check(TokenKind::Eof)) {
+            if (check(TokenKind::Const)) error_expected("type");  // parse_var_decl would accept it
+            fields.push_back(parse_var_decl());
+        }
+        expect(TokenKind::RBrace, "to close fields");
+        return fields;
+    }
+
+    StructDecl parse_struct_decl() {
+        StructDecl decl { .tok = advance() };
+        decl.name = expect(TokenKind::Ident, "after 'struct'");
+        decl.fields = parse_fields();
+        return decl;
+    }
+
 public:
     // Program
 
@@ -740,6 +760,8 @@ public:
         while (!check(TokenKind::Eof)) {
             if (check(TokenKind::Fn)) {
                 decls.push_back(Decl { parse_fn_decl() });
+            } else if (check(TokenKind::Struct)) {
+                decls.push_back(Decl { parse_struct_decl() });
             } else {
                 decls.push_back(Decl { parse_stmt() });
             }

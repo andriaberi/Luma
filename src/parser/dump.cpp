@@ -238,6 +238,10 @@ void dump_decl(const Decl &decl) {
             }
             dump_block(fn.body, 1);
         },
+        [](const StructDecl &st) {
+            print_line(0, std::format("StructDecl {}", st.name.text));
+            for (const auto &field : st.fields) dump_var_decl(field, 1);
+        },
         [](const std::unique_ptr<Stmt> &stmt) { dump_stmt(*stmt, 0); },
     }, decl.node);
 }
