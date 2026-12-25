@@ -1,8 +1,10 @@
-loop [;; int k = 0] { }
+fn main() {
+    loop [;; int k = 0] { }
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/loop_step_decl.luma:1:10: error: expected expression, found 'int'
-//     loop [;; int k = 0] { }
-//              ^
+// tests/parse/loop_step_decl.luma:2:14: error: expected expression, found 'int'
+//         loop [;; int k = 0] { }
+//                  ^

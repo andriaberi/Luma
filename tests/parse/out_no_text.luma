@@ -1,8 +1,10 @@
-out();
+fn main() {
+    out();
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/out_no_text.luma:1:5: error: expected expression, found ')'
-//     out();
-//         ^
+// tests/parse/out_no_text.luma:2:9: error: expected expression, found ')'
+//         out();
+//             ^

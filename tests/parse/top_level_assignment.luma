@@ -1,7 +1,8 @@
 x = 5;
 
 // args: {file} -d ast
+// exit: 1
 // expect:
-// Assign =
-//   Name x
-//   Int 5
+// tests/parse/top_level_assignment.luma:1:1: error: expected declaration, found 'x'
+//     x = 5;
+//     ^

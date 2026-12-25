@@ -1,8 +1,10 @@
-loop [i < 10 { }
+fn main() {
+    loop [i < 10 { }
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/loop_missing_bracket.luma:1:14: error: expected assignment, '++', or '--', found '{'
-//     loop [i < 10 { }
-//                  ^
+// tests/parse/loop_missing_bracket.luma:2:18: error: expected assignment, '++', or '--', found '{'
+//         loop [i < 10 { }
+//                      ^

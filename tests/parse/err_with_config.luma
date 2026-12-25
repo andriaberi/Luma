@@ -1,8 +1,10 @@
-err["f"](x);
+fn main() {
+    err["f"](x);
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/err_with_config.luma:1:4: error: expected '(' after 'err'
-//     err["f"](x);
-//        ^
+// tests/parse/err_with_config.luma:2:8: error: expected '(' after 'err'
+//         err["f"](x);
+//            ^

@@ -1,8 +1,10 @@
-loop [int i = 0 .. ] { }
+fn main() {
+    loop [int i = 0 .. ] { }
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/loop_range_no_end.luma:1:20: error: expected expression, found ']'
-//     loop [int i = 0 .. ] { }
-//                        ^
+// tests/parse/loop_range_no_end.luma:2:24: error: expected expression, found ']'
+//         loop [int i = 0 .. ] { }
+//                            ^

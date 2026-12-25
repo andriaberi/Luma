@@ -1,0 +1,5 @@
+export (a);
+
+// args: {file} -d ast
+// expect:
+// Export a

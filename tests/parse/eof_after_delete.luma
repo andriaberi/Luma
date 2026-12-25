@@ -1,8 +1,9 @@
-delete
+fn main() {
+    delete
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/eof_after_delete.luma:9:1: error: expected expression, found end of file
+// tests/parse/eof_after_delete.luma:10:1: error: expected expression, found end of file
 //     
 //     ^

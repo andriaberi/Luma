@@ -1,8 +1,9 @@
-break
+fn main() {
+    break
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/eof_after_break.luma:1:6: error: expected ';' after 'break' or 'continue'
-//     break
-//          ^
+// tests/parse/eof_after_break.luma:2:10: error: expected ';' after 'break' or 'continue'
+//         break
+//              ^

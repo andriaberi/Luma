@@ -1,8 +1,10 @@
-loop [i < 10] i++;
+fn main() {
+    loop [i < 10] i++;
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/loop_missing_block.luma:1:14: error: expected '{' to open block
-//     loop [i < 10] i++;
-//                  ^
+// tests/parse/loop_missing_block.luma:2:18: error: expected '{' to open block
+//         loop [i < 10] i++;
+//                      ^

@@ -1,0 +1,9 @@
+int x;
+import a;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/import_after_decl.luma:2:1: error: expected declaration, found 'import'
+//     import a;
+//     ^

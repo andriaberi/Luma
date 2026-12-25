@@ -1,0 +1,8 @@
+export a;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/export_no_parens.luma:1:7: error: expected '(' after 'export'
+//     export a;
+//           ^

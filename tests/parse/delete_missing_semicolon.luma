@@ -1,8 +1,8 @@
-{ delete p }
+fn main() { delete p }
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/delete_missing_semicolon.luma:1:11: error: expected ';' after 'delete' statement
-//     { delete p }
-//               ^
+// tests/parse/delete_missing_semicolon.luma:1:21: error: expected ';' after 'delete' statement
+//     fn main() { delete p }
+//                         ^

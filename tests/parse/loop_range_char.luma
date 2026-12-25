@@ -1,8 +1,10 @@
-loop [char c = 'a' .. 'z'] { }
+fn main() {
+    loop [char c = 'a' .. 'z'] { }
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/loop_range_char.luma:1:7: error: a range loop must start with 'int name = start'
-//     loop [char c = 'a' .. 'z'] { }
-//           ^
+// tests/parse/loop_range_char.luma:2:11: error: a range loop must start with 'int name = start'
+//         loop [char c = 'a' .. 'z'] { }
+//               ^

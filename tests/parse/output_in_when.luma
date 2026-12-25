@@ -1,15 +1,19 @@
-when {
-    ok => out("ok\n");
-    _ => err("bad\n");
+fn main() {
+    when {
+        ok => out("ok\n");
+        _ => err("bad\n");
+    }
 }
 
 // args: {file} -d ast
 // expect:
-// When
-//   Arm
-//     Name ok
-//     Out
-//       String "ok\n"
-//   Arm _
-//     Err
-//       String "bad\n"
+// FnDecl main
+//   Block
+//     When
+//       Arm
+//         Name ok
+//         Out
+//           String "ok\n"
+//       Arm _
+//         Err
+//           String "bad\n"

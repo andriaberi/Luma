@@ -1,0 +1,8 @@
+export ();
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/export_empty.luma:1:9: error: expected name to export, found ')'
+//     export ();
+//             ^

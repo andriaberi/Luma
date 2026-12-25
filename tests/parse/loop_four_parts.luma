@@ -1,8 +1,10 @@
-loop [int i = 0; i < 10; i++; ] { }
+fn main() {
+    loop [int i = 0; i < 10; i++; ] { }
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/loop_four_parts.luma:1:29: error: expected ']' to close 'loop' configuration
-//     loop [int i = 0; i < 10; i++; ] { }
-//                                 ^
+// tests/parse/loop_four_parts.luma:2:33: error: expected ']' to close 'loop' configuration
+//         loop [int i = 0; i < 10; i++; ] { }
+//                                     ^

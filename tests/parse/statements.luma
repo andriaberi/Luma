@@ -1,4 +1,4 @@
-{
+fn main() {
     int n = 1, m;
     m.Point p;
     @@Node q = null;
@@ -16,47 +16,48 @@
 
 // args: {file} -d ast
 // expect:
-// Block
-//   VarDecl int
-//     n
-//       Int 1
-//     m
-//   VarDecl m.Point
-//     p
-//   VarDecl @@Node
-//     q
-//       Null null
-//   VarDecl [4]int
-//     a
-//   Assign +=
-//     Name x
-//     Name n
-//   Assign =
-//     Member x
-//       Name p
-//     Int 1
-//   Assign =
-//     Unary @
-//       Name q
-//     Int 5
-//   Assign -=
-//     Index
-//       Name a
-//       Name i
-//     Int 2
-//   IncDec ++
-//     Name i
-//   IncDec --
-//     Name j
-//   Call
-//     Name f
-//     Name x
-//     Int 1
-//   In
-//     None
-//     Name x
-//     Discard _
+// FnDecl main
 //   Block
+//     VarDecl int
+//       n
+//         Int 1
+//       m
+//     VarDecl m.Point
+//       p
+//     VarDecl @@Node
+//       q
+//         Null null
+//     VarDecl [4]int
+//       a
+//     Assign +=
+//       Name x
+//       Name n
+//     Assign =
+//       Member x
+//         Name p
+//       Int 1
+//     Assign =
+//       Unary @
+//         Name q
+//       Int 5
+//     Assign -=
+//       Index
+//         Name a
+//         Name i
+//       Int 2
+//     IncDec ++
+//       Name i
+//     IncDec --
+//       Name j
+//     Call
+//       Name f
+//       Name x
+//       Int 1
+//     In
+//       None
+//       Name x
+//       Discard _
 //     Block
-//       Call
-//         Name g
+//       Block
+//         Call
+//           Name g

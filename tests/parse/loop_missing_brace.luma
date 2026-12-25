@@ -1,8 +1,9 @@
-loop { f();
+fn main() {
+    loop { f();
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/loop_missing_brace.luma:1:12: error: expected '}' to close block
-//     loop { f();
-//                ^
+// tests/parse/loop_missing_brace.luma:2:16: error: expected '}' to close block
+//         loop { f();
+//                    ^

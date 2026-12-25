@@ -1,8 +1,10 @@
-loop a b { }
+fn main() {
+    loop a b { }
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/loop_extra_label.luma:1:7: error: expected '{' to open block
-//     loop a b { }
-//           ^
+// tests/parse/loop_extra_label.luma:2:11: error: expected '{' to open block
+//         loop a b { }
+//               ^

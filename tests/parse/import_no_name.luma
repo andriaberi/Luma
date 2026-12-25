@@ -1,0 +1,8 @@
+import;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/import_no_name.luma:1:7: error: expected identifier after 'import'
+//     import;
+//           ^

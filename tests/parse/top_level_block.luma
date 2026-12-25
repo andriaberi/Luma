@@ -1,0 +1,8 @@
+{ }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/top_level_block.luma:1:1: error: expected declaration, found '{'
+//     { }
+//     ^

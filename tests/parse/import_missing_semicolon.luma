@@ -1,0 +1,9 @@
+import a
+fn main() {}
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/import_missing_semicolon.luma:1:9: error: expected ';' after module name
+//     import a
+//             ^

@@ -1,8 +1,10 @@
-x = err("hi");
+fn main() {
+    x = err("hi");
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/err_as_expr.luma:1:5: error: expected expression, found 'err'
-//     x = err("hi");
-//         ^
+// tests/parse/err_as_expr.luma:2:9: error: expected expression, found 'err'
+//         x = err("hi");
+//             ^

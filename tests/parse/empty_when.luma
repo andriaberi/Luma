@@ -1,8 +1,10 @@
-when [x] { }
+fn main() {
+    when [x] { }
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/empty_when.luma:1:12: error: expected expression, found '}'
-//     when [x] { }
-//                ^
+// tests/parse/empty_when.luma:2:16: error: expected expression, found '}'
+//         when [x] { }
+//                    ^

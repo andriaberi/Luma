@@ -1,0 +1,8 @@
+export (a)
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/export_missing_semicolon.luma:1:11: error: expected ';' after 'export' list
+//     export (a)
+//               ^

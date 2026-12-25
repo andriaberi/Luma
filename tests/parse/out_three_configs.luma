@@ -1,8 +1,10 @@
-out["f", true, x](y);
+fn main() {
+    out["f", true, x](y);
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/out_three_configs.luma:1:14: error: expected ']' after 'out' configuration
-//     out["f", true, x](y);
-//                  ^
+// tests/parse/out_three_configs.luma:2:18: error: expected ']' after 'out' configuration
+//         out["f", true, x](y);
+//                      ^

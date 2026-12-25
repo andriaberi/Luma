@@ -1,8 +1,10 @@
-out[](x);
+fn main() {
+    out[](x);
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/out_empty_config.luma:1:5: error: expected expression, found ']'
-//     out[](x);
-//         ^
+// tests/parse/out_empty_config.luma:2:9: error: expected expression, found ']'
+//         out[](x);
+//             ^

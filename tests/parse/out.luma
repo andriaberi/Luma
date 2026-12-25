@@ -1,4 +1,4 @@
-{
+fn main() {
     out("hi\n");
     out["log.txt"](line);
     out["out.c", true]("// start\n");
@@ -7,22 +7,23 @@
 
 // args: {file} -d ast
 // expect:
-// Block
-//   Out
-//     String "hi\n"
-//   Out
-//     String "log.txt"
-//     Name line
-//   Out
-//     String "out.c"
-//     Bool true
-//     String "// start\n"
-//   Out
-//     Member path
-//       Name dir
-//     Unary !
-//       Name keep
-//     Slice
-//       Name a
-//       Int 0
-//       Name n
+// FnDecl main
+//   Block
+//     Out
+//       String "hi\n"
+//     Out
+//       String "log.txt"
+//       Name line
+//     Out
+//       String "out.c"
+//       Bool true
+//       String "// start\n"
+//     Out
+//       Member path
+//         Name dir
+//       Unary !
+//         Name keep
+//       Slice
+//         Name a
+//         Int 0
+//         Name n

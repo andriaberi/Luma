@@ -1,35 +1,39 @@
-f(1 + when { a => 1; _ => 2; } * 3, 4);
-x = when { a => p; _ => q; }.len;
-return when { a => 1; _ => 2; };
+fn main() {
+    f(1 + when { a => 1; _ => 2; } * 3, 4);
+    x = when { a => p; _ => q; }.len;
+    return when { a => 1; _ => 2; };
+}
 
 // args: {file} -d ast
 // expect:
-// Call
-//   Name f
-//   Binary +
-//     Int 1
-//     Binary *
+// FnDecl main
+//   Block
+//     Call
+//       Name f
+//       Binary +
+//         Int 1
+//         Binary *
+//           When
+//             Arm
+//               Name a
+//               Int 1
+//             Arm _
+//               Int 2
+//           Int 3
+//       Int 4
+//     Assign =
+//       Name x
+//       Member len
+//         When
+//           Arm
+//             Name a
+//             Name p
+//           Arm _
+//             Name q
+//     Return
 //       When
 //         Arm
 //           Name a
 //           Int 1
 //         Arm _
 //           Int 2
-//       Int 3
-//   Int 4
-// Assign =
-//   Name x
-//   Member len
-//     When
-//       Arm
-//         Name a
-//         Name p
-//       Arm _
-//         Name q
-// Return
-//   When
-//     Arm
-//       Name a
-//       Int 1
-//     Arm _
-//       Int 2

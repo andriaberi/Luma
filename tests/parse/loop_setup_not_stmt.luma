@@ -1,8 +1,10 @@
-loop [i < 10; i++; ] { }
+fn main() {
+    loop [i < 10; i++; ] { }
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/loop_setup_not_stmt.luma:1:13: error: expected assignment, '++', or '--', found ';'
-//     loop [i < 10; i++; ] { }
-//                 ^
+// tests/parse/loop_setup_not_stmt.luma:2:17: error: expected assignment, '++', or '--', found ';'
+//         loop [i < 10; i++; ] { }
+//                     ^

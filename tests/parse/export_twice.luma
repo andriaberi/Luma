@@ -1,0 +1,9 @@
+export (a);
+export (b);
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/export_twice.luma:2:1: error: expected end of file after 'export' list, found 'export'
+//     export (b);
+//     ^

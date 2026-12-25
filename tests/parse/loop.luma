@@ -1,15 +1,19 @@
-loop { }
-loop rows { f(); continue rows; }
-x++;
+fn main() {
+    loop { }
+    loop rows { f(); continue rows; }
+    x++;
+}
 
 // args: {file} -d ast
 // expect:
-// Loop
+// FnDecl main
 //   Block
-// Loop rows
-//   Block
-//     Call
-//       Name f
-//     Continue rows
-// IncDec ++
-//   Name x
+//     Loop
+//       Block
+//     Loop rows
+//       Block
+//         Call
+//           Name f
+//         Continue rows
+//     IncDec ++
+//       Name x

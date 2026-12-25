@@ -1,15 +1,19 @@
-when { a => x = when { b => 1; _ => 2; }; }
+fn main() {
+    when { a => x = when { b => 1; _ => 2; }; }
+}
 
 // args: {file} -d ast
 // expect:
-// When
-//   Arm
-//     Name a
-//     Assign =
-//       Name x
-//       When
-//         Arm
-//           Name b
-//           Int 1
-//         Arm _
-//           Int 2
+// FnDecl main
+//   Block
+//     When
+//       Arm
+//         Name a
+//         Assign =
+//           Name x
+//           When
+//             Arm
+//               Name b
+//               Int 1
+//             Arm _
+//               Int 2

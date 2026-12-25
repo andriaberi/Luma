@@ -1,8 +1,10 @@
-out("a" + "b ${x}");
+fn main() {
+    out("a" + "b ${x}");
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/interpolation_in_operand.luma:1:14: error: interpolation is only allowed as the text of 'out' or 'err'
-//     out("a" + "b ${x}");
-//                  ^
+// tests/parse/interpolation_in_operand.luma:2:18: error: interpolation is only allowed as the text of 'out' or 'err'
+//         out("a" + "b ${x}");
+//                      ^

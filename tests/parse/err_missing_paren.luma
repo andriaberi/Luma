@@ -1,8 +1,10 @@
-err "x";
+fn main() {
+    err "x";
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/err_missing_paren.luma:1:4: error: expected '(' after 'err'
-//     err "x";
-//        ^
+// tests/parse/err_missing_paren.luma:2:8: error: expected '(' after 'err'
+//         err "x";
+//            ^

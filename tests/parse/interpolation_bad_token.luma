@@ -1,8 +1,10 @@
-out("ab ${a # b}");
+fn main() {
+    out("ab ${a # b}");
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/interpolation_bad_token.luma:1:13: error: unexpected character '#'
-//     out("ab ${a # b}");
-//                 ^
+// tests/parse/interpolation_bad_token.luma:2:17: error: unexpected character '#'
+//         out("ab ${a # b}");
+//                     ^

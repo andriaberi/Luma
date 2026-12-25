@@ -1,8 +1,10 @@
-delete;
+fn main() {
+    delete;
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/delete_no_target.luma:1:7: error: expected expression, found ';'
-//     delete;
-//           ^
+// tests/parse/delete_no_target.luma:2:11: error: expected expression, found ';'
+//         delete;
+//               ^

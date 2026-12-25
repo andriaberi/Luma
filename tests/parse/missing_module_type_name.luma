@@ -1,8 +1,10 @@
-m.5 x;
+fn main() {
+    m.5 x;
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/missing_module_type_name.luma:1:3: error: expected identifier after '.'
-//     m.5 x;
-//       ^
+// tests/parse/missing_module_type_name.luma:2:7: error: expected identifier after '.'
+//         m.5 x;
+//           ^

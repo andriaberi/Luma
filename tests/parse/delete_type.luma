@@ -1,8 +1,10 @@
-delete int;
+fn main() {
+    delete int;
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/delete_type.luma:1:8: error: expected expression, found 'int'
-//     delete int;
-//            ^
+// tests/parse/delete_type.luma:2:12: error: expected expression, found 'int'
+//         delete int;
+//                ^

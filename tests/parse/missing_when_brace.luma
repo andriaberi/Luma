@@ -1,8 +1,9 @@
-when { _ => y++;
+fn main() {
+    when { _ => y++;
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/missing_when_brace.luma:1:17: error: expected '}' to close 'when'
-//     when { _ => y++;
-//                     ^
+// tests/parse/missing_when_brace.luma:2:21: error: expected '}' to close 'when'
+//         when { _ => y++;
+//                         ^

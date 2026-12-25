@@ -1,8 +1,10 @@
-err(a, b);
+fn main() {
+    err(a, b);
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/err_two_texts.luma:1:6: error: expected ')' after text
-//     err(a, b);
-//          ^
+// tests/parse/err_two_texts.luma:2:10: error: expected ')' after text
+//         err(a, b);
+//              ^

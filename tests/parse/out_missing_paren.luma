@@ -1,8 +1,10 @@
-out x;
+fn main() {
+    out x;
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/out_missing_paren.luma:1:4: error: expected '(' after 'out'
-//     out x;
-//        ^
+// tests/parse/out_missing_paren.luma:2:8: error: expected '(' after 'out'
+//         out x;
+//            ^

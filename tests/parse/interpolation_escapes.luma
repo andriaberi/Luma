@@ -1,4 +1,4 @@
-{
+fn main() {
     out("\${x} $5 $");
     out("\\${x}");
     out("${f('}')}${'\''}${'\x7D'}");
@@ -6,17 +6,18 @@
 
 // args: {file} -d ast
 // expect:
-// Block
-//   Out
-//     String "\${x} $5 $"
-//   Out
-//     Interpolated
-//       Text \\
-//       Name x
-//   Out
-//     Interpolated
-//       Call
-//         Name f
-//         Char '}'
-//       Char '\''
-//       Char '\x7D'
+// FnDecl main
+//   Block
+//     Out
+//       String "\${x} $5 $"
+//     Out
+//       Interpolated
+//         Text \\
+//         Name x
+//     Out
+//       Interpolated
+//         Call
+//           Name f
+//           Char '}'
+//         Char '\''
+//         Char '\x7D'

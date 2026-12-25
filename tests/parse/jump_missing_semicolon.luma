@@ -1,9 +1,11 @@
-break
-x++;
+fn main() {
+    break
+    x++;
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/jump_missing_semicolon.luma:2:2: error: expected ';' after 'break' or 'continue'
-//     x++;
-//      ^
+// tests/parse/jump_missing_semicolon.luma:3:6: error: expected ';' after 'break' or 'continue'
+//         x++;
+//          ^

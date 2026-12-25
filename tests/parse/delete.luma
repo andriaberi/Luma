@@ -1,4 +1,4 @@
-{
+fn main() {
     delete p;
     delete a.b[i];
     delete @p;
@@ -6,14 +6,15 @@
 
 // args: {file} -d ast
 // expect:
-// Block
-//   Delete
-//     Name p
-//   Delete
-//     Index
-//       Member b
-//         Name a
-//       Name i
-//   Delete
-//     Unary @
+// FnDecl main
+//   Block
+//     Delete
 //       Name p
+//     Delete
+//       Index
+//         Member b
+//           Name a
+//         Name i
+//     Delete
+//       Unary @
+//         Name p

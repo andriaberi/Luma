@@ -1,0 +1,8 @@
+export (a;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/export_missing_paren.luma:1:10: error: expected ')' after exported names
+//     export (a;
+//              ^

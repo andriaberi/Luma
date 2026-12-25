@@ -1,0 +1,9 @@
+export (a);
+int a;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/decl_after_export.luma:2:1: error: expected end of file after 'export' list, found 'int'
+//     int a;
+//     ^

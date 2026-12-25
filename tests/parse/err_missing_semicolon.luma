@@ -1,8 +1,8 @@
-{ err(x) }
+fn main() { err(x) }
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/err_missing_semicolon.luma:1:9: error: expected ';' after 'err' statement
-//     { err(x) }
-//             ^
+// tests/parse/err_missing_semicolon.luma:1:19: error: expected ';' after 'err' statement
+//     fn main() { err(x) }
+//                       ^

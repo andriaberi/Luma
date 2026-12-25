@@ -1,0 +1,8 @@
+export (a,);
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/export_trailing_comma.luma:1:11: error: expected name to export, found ')'
+//     export (a,);
+//               ^

@@ -1,24 +1,28 @@
-loop rows [r < 3] {
-    loop {
-        when [done] => break rows;
-        when [skip] => loop { break; }
+fn main() {
+    loop rows [r < 3] {
+        loop {
+            when [done] => break rows;
+            when [skip] => loop { break; }
+        }
     }
 }
 
 // args: {file} -d ast
 // expect:
-// Loop rows
-//   Binary <
-//     Name r
-//     Int 3
+// FnDecl main
 //   Block
-//     Loop
+//     Loop rows
+//       Binary <
+//         Name r
+//         Int 3
 //       Block
-//         When single
-//           Name done
-//           Break rows
-//         When single
-//           Name skip
-//           Loop
-//             Block
-//               Break
+//         Loop
+//           Block
+//             When single
+//               Name done
+//               Break rows
+//             When single
+//               Name skip
+//               Loop
+//                 Block
+//                   Break

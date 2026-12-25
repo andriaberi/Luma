@@ -1,8 +1,10 @@
-loop [int i .. 9] { }
+fn main() {
+    loop [int i .. 9] { }
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/loop_range_no_start.luma:1:7: error: a range loop must start with 'int name = start'
-//     loop [int i .. 9] { }
-//           ^
+// tests/parse/loop_range_no_start.luma:2:11: error: a range loop must start with 'int name = start'
+//         loop [int i .. 9] { }
+//               ^

@@ -1,27 +1,31 @@
-loop [int i = 0 .. 10] { f(i); }
-loop rows [int r = a + 1 .. grid[0].len] { }
+fn main() {
+    loop [int i = 0 .. 10] { f(i); }
+    loop rows [int r = a + 1 .. grid[0].len] { }
+}
 
 // args: {file} -d ast
 // expect:
-// Loop
-//   Range
-//     VarDecl int
-//       i
-//         Int 0
-//     Int 10
+// FnDecl main
 //   Block
-//     Call
-//       Name f
-//       Name i
-// Loop rows
-//   Range
-//     VarDecl int
-//       r
-//         Binary +
-//           Name a
-//           Int 1
-//     Member len
-//       Index
-//         Name grid
-//         Int 0
-//   Block
+//     Loop
+//       Range
+//         VarDecl int
+//           i
+//             Int 0
+//         Int 10
+//       Block
+//         Call
+//           Name f
+//           Name i
+//     Loop rows
+//       Range
+//         VarDecl int
+//           r
+//             Binary +
+//               Name a
+//               Int 1
+//         Member len
+//           Index
+//             Name grid
+//             Int 0
+//       Block

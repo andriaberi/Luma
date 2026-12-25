@@ -1,8 +1,10 @@
-loop [0 .. 9] { }
+fn main() {
+    loop [0 .. 9] { }
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/loop_range_no_decl.luma:1:9: error: expected assignment, '++', or '--', found '..'
-//     loop [0 .. 9] { }
-//             ^
+// tests/parse/loop_range_no_decl.luma:2:13: error: expected assignment, '++', or '--', found '..'
+//         loop [0 .. 9] { }
+//                 ^

@@ -1,8 +1,9 @@
-m.
+fn main() {
+    m.
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/eof_after_module_dot.luma:1:3: error: expected identifier after '.'
-//     m.
-//       ^
+// tests/parse/eof_after_module_dot.luma:2:7: error: expected identifier after '.'
+//         m.
+//           ^

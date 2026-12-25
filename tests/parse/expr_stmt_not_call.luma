@@ -1,8 +1,8 @@
-{ x + 1; }
+fn main() { x + 1; }
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/expr_stmt_not_call.luma:1:8: error: expected assignment, '++', or '--', found ';'
-//     { x + 1; }
-//            ^
+// tests/parse/expr_stmt_not_call.luma:1:18: error: expected assignment, '++', or '--', found ';'
+//     fn main() { x + 1; }
+//                      ^

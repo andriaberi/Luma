@@ -1,0 +1,10 @@
+fn f() {
+    import a;
+}
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/import_in_fn.luma:2:5: error: expected expression, found 'import'
+//         import a;
+//         ^

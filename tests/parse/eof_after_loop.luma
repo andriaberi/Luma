@@ -1,8 +1,9 @@
-loop
+fn main() {
+    loop
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/eof_after_loop.luma:1:5: error: expected '{' to open block
-//     loop
-//         ^
+// tests/parse/eof_after_loop.luma:2:9: error: expected '{' to open block
+//         loop
+//             ^

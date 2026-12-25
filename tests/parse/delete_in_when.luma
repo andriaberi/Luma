@@ -1,8 +1,12 @@
-when [x] => delete p;
+fn main() {
+    when [x] => delete p;
+}
 
 // args: {file} -d ast
 // expect:
-// When single
-//   Name x
-//   Delete
-//     Name p
+// FnDecl main
+//   Block
+//     When single
+//       Name x
+//       Delete
+//         Name p

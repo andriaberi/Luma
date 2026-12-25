@@ -1,8 +1,10 @@
-out["f"];
+fn main() {
+    out["f"];
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/out_config_no_text.luma:1:9: error: expected '(' after 'out'
-//     out["f"];
-//             ^
+// tests/parse/out_config_no_text.luma:2:13: error: expected '(' after 'out'
+//         out["f"];
+//                 ^

@@ -1,8 +1,10 @@
-out["${x}"](y);
+fn main() {
+    out["${x}"](y);
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/interpolation_in_path.luma:1:6: error: interpolation is only allowed as the text of 'out' or 'err'
-//     out["${x}"](y);
-//          ^
+// tests/parse/interpolation_in_path.luma:2:10: error: interpolation is only allowed as the text of 'out' or 'err'
+//         out["${x}"](y);
+//              ^

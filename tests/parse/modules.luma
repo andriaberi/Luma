@@ -1,0 +1,20 @@
+import list;
+import io;
+
+int count = 0;
+
+fn main() {}
+
+export (count, main);
+
+// args: {file} -d ast
+// expect:
+// Import list
+// Import io
+// VarDecl int
+//   count
+//     Int 0
+// FnDecl main
+//   Block
+// Export count
+// Export main

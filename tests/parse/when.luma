@@ -1,26 +1,30 @@
-when {
-    x > 100 => big++;
-    x > 50 => { medium++; }
-    _ => f(x);
+fn main() {
+    when {
+        x > 100 => big++;
+        x > 50 => { medium++; }
+        _ => f(x);
+    }
 }
 
 // args: {file} -d ast
 // expect:
-// When
-//   Arm
-//     Binary >
-//       Name x
-//       Int 100
-//     IncDec ++
-//       Name big
-//   Arm
-//     Binary >
-//       Name x
-//       Int 50
-//     Block
-//       IncDec ++
-//         Name medium
-//   Arm _
-//     Call
-//       Name f
-//       Name x
+// FnDecl main
+//   Block
+//     When
+//       Arm
+//         Binary >
+//           Name x
+//           Int 100
+//         IncDec ++
+//           Name big
+//       Arm
+//         Binary >
+//           Name x
+//           Int 50
+//         Block
+//           IncDec ++
+//             Name medium
+//       Arm _
+//         Call
+//           Name f
+//           Name x

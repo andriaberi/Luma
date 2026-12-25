@@ -1,8 +1,10 @@
-out["f"(x);
+fn main() {
+    out["f"(x);
+}
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/out_missing_bracket.luma:1:11: error: expected ']' after 'out' configuration
-//     out["f"(x);
-//               ^
+// tests/parse/out_missing_bracket.luma:2:15: error: expected ']' after 'out' configuration
+//         out["f"(x);
+//                   ^

@@ -1,8 +1,8 @@
-{ i++ }
+fn main() { i++ }
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/missing_inc_semicolon.luma:1:6: error: expected ';' after statement
-//     { i++ }
-//          ^
+// tests/parse/missing_inc_semicolon.luma:1:16: error: expected ';' after statement
+//     fn main() { i++ }
+//                    ^

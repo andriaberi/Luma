@@ -1,8 +1,8 @@
-{ f(x);
+fn main() { f(x);
 
 // args: {file} -d ast
 // exit: 1
 // expect:
-// tests/parse/missing_block_brace.luma:1:8: error: expected '}' to close block
-//     { f(x);
-//            ^
+// tests/parse/missing_block_brace.luma:1:18: error: expected '}' to close block
+//     fn main() { f(x);
+//                      ^

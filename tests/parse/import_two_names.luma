@@ -1,0 +1,8 @@
+import a, b;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/import_two_names.luma:1:9: error: expected ';' after module name
+//     import a, b;
+//             ^
