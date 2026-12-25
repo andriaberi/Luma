@@ -272,9 +272,20 @@ struct StructDecl {
     std::vector<VarDecl> fields {};  // one per field line, never const
 };
 
+struct Variant {
+    Token name {};
+    std::vector<VarDecl> fields {};
+};
+
+struct EnumDecl {
+    Token tok {};  // 'enum'
+    Token name {};
+    std::vector<Variant> variants {};
+};
+
 struct Decl {
     // shortcut: any statement is allowed at the top level; becomes VarDecl once parse_program takes only declarations.
-    std::variant<FnDecl, StructDecl, std::unique_ptr<Stmt>> node;
+    std::variant<FnDecl, StructDecl, EnumDecl, std::unique_ptr<Stmt>> node;
 };
 
 }  // namespace luma

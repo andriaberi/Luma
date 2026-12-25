@@ -752,6 +752,26 @@ private:
         return decl;
     }
 
+    std::vector<Variant> parse_variants() {
+        std::vector<Variant> variants;
+        expect(TokenKind::LBrace, "to open variants");
+        do {
+            if (!check(TokenKind::Ident)) error_expected("variant name");
+            Variant variant { .name = advance() };
+            if (check(TokenKind::LBrace)) variant.fields = parse_fields();
+            variants.push_back(std::move(variant));
+        } while (match(TokenKind::Comma) && !check(TokenKind::RBrace));  // a trailing comma is allowed
+        expect(TokenKind::RBrace, "to close variants");
+        return variants;
+    }
+
+    EnumDecl parse_enum_decl() {
+        EnumDecl decl { .tok = advance() };
+        decl.name = expect(TokenKind::Ident, "after 'enum'");
+        decl.variants = parse_variants();
+        return decl;
+    }
+
 public:
     // Program
 
@@ -762,6 +782,8 @@ public:
                 decls.push_back(Decl { parse_fn_decl() });
             } else if (check(TokenKind::Struct)) {
                 decls.push_back(Decl { parse_struct_decl() });
+            } else if (check(TokenKind::Enum)) {
+                decls.push_back(Decl { parse_enum_decl() });
             } else {
                 decls.push_back(Decl { parse_stmt() });
             }

@@ -242,6 +242,13 @@ void dump_decl(const Decl &decl) {
             print_line(0, std::format("StructDecl {}", st.name.text));
             for (const auto &field : st.fields) dump_var_decl(field, 1);
         },
+        [](const EnumDecl &en) {
+            print_line(0, std::format("EnumDecl {}", en.name.text));
+            for (const auto &variant : en.variants) {
+                print_line(1, std::format("Variant {}", variant.name.text));
+                for (const auto &field : variant.fields) dump_var_decl(field, 2);
+            }
+        },
         [](const std::unique_ptr<Stmt> &stmt) { dump_stmt(*stmt, 0); },
     }, decl.node);
 }
