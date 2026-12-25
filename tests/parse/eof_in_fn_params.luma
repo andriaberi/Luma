@@ -1,0 +1,8 @@
+fn f(int a
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/eof_in_fn_params.luma:1:11: error: expected ')' after parameters
+//     fn f(int a
+//               ^

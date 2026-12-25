@@ -1,0 +1,8 @@
+fn f();
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/fn_no_body.luma:1:7: error: expected '{' to open block
+//     fn f();
+//           ^

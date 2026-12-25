@@ -1,0 +1,8 @@
+fn add(int a, b) {}
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/fn_param_no_type.luma:1:16: error: expected identifier after parameter type
+//     fn add(int a, b) {}
+//                    ^

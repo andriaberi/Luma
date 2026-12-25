@@ -1,0 +1,10 @@
+fn f() {
+    fn g() {}
+}
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/fn_nested.luma:2:5: error: expected expression, found 'fn'
+//         fn g() {}
+//         ^

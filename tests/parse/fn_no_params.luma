@@ -1,0 +1,8 @@
+fn f {}
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/fn_no_params.luma:1:5: error: expected '(' after function name
+//     fn f {}
+//         ^

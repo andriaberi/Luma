@@ -1,0 +1,8 @@
+fn (int a) {}
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/fn_no_name.luma:1:3: error: expected identifier after 'fn'
+//     fn (int a) {}
+//       ^

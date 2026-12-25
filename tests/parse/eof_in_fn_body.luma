@@ -1,0 +1,8 @@
+fn f() {
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/eof_in_fn_body.luma:1:9: error: expected '}' to close block
+//     fn f() {
+//             ^

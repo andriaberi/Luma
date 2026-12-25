@@ -1,0 +1,8 @@
+fn f(int a,) {}
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/fn_param_trailing_comma.luma:1:12: error: expected type, found ')'
+//     fn f(int a,) {}
+//                ^

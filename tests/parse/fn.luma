@@ -1,0 +1,33 @@
+const int N = 4;
+
+fn main() {}
+
+fn add(int a, int b) -> int {
+    return a + b;
+}
+
+fn find([]char s, @m.Node n) -> [N]@Node {
+    err("no\n");
+}
+
+// args: {file} -d ast
+// expect:
+// VarDecl const int
+//   N
+//     Int 4
+// FnDecl main
+//   Block
+// FnDecl add -> int
+//   Param int a
+//   Param int b
+//   Block
+//     Return
+//       Binary +
+//         Name a
+//         Name b
+// FnDecl find -> [N]@Node
+//   Param []char s
+//   Param @m.Node n
+//   Block
+//     Err
+//       String "no\n"

@@ -1,0 +1,8 @@
+fn f() -> {}
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/fn_no_result_type.luma:1:11: error: expected type, found '{'
+//     fn f() -> {}
+//               ^
