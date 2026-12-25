@@ -1,0 +1,8 @@
+struct P { int x; };
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/struct_extra_semicolon.luma:1:20: error: expected expression, found ';'
+//     struct P { int x; };
+//                        ^

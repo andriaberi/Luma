@@ -1,0 +1,8 @@
+struct P;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/struct_no_body.luma:1:9: error: expected '{' to open fields
+//     struct P;
+//             ^

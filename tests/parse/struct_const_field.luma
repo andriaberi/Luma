@@ -1,0 +1,8 @@
+struct P { const int x; }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/struct_const_field.luma:1:12: error: expected type, found 'const'
+//     struct P { const int x; }
+//                ^

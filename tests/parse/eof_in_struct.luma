@@ -1,0 +1,8 @@
+struct P { int x;
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/eof_in_struct.luma:1:18: error: expected '}' to close fields
+//     struct P { int x;
+//                      ^

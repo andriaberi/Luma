@@ -1,0 +1,8 @@
+struct P { int x }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/struct_field_missing_semicolon.luma:1:17: error: expected ';' after declaration
+//     struct P { int x }
+//                     ^

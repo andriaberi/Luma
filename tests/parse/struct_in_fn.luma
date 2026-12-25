@@ -1,0 +1,10 @@
+fn f() {
+    struct P { int x; }
+}
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/struct_in_fn.luma:2:5: error: expected expression, found 'struct'
+//         struct P { int x; }
+//         ^

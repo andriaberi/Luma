@@ -1,0 +1,27 @@
+struct Empty {}
+
+struct Node {
+    int x = 0, y;
+    []char name;
+    @m.Node next;
+    [4]@Node children;
+}
+
+fn main() {}
+
+// args: {file} -d ast
+// expect:
+// StructDecl Empty
+// StructDecl Node
+//   VarDecl int
+//     x
+//       Int 0
+//     y
+//   VarDecl []char
+//     name
+//   VarDecl @m.Node
+//     next
+//   VarDecl [4]@Node
+//     children
+// FnDecl main
+//   Block

@@ -1,0 +1,8 @@
+struct P { x; }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/struct_field_no_type.luma:1:13: error: expected variable name, found ';'
+//     struct P { x; }
+//                 ^

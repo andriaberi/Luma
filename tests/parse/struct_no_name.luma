@@ -1,0 +1,8 @@
+struct { int x; }
+
+// args: {file} -d ast
+// exit: 1
+// expect:
+// tests/parse/struct_no_name.luma:1:7: error: expected identifier after 'struct'
+//     struct { int x; }
+//           ^
