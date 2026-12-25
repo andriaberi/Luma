@@ -1,0 +1,17 @@
+// Prints 5 4 3 2 1, using the module in stack.luma.
+
+import stack;
+
+fn main() {
+    stack.Stack s;
+    loop [int i = 1 .. 6] {
+        stack.push(&s, i);
+    }
+
+    loop [s.size > 0] {
+        out("${stack.pop(&s)} ");
+    }
+    out("\n");
+
+    stack.free(&s);
+}

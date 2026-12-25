@@ -1,0 +1,34 @@
+// A growable stack of ints.
+
+struct Stack {
+    []int items;
+    int size;
+}
+
+fn grow(@Stack s) {
+    []int bigger = new [s.items.len * 2 + 1]int;
+    loop [int i = 0 .. s.size] {
+        bigger[i] = s.items[i];
+    }
+    delete s.items;
+    s.items = bigger;
+}
+
+fn push(@Stack s, int value) {
+    when [s.size == s.items.len] => grow(s);
+    s.items[s.size] = value;
+    s.size++;
+}
+
+// The stack must not be empty.
+fn pop(@Stack s) -> int {
+    s.size--;
+    return s.items[s.size];
+}
+
+fn free(@Stack s) {
+    delete s.items;
+    s.size = 0;
+}
+
+export (Stack, push, pop, free);

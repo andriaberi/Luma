@@ -1,0 +1,10 @@
+fn main() {
+    loop [int i = 1 .. 101] {
+        when {
+            i % 15 == 0 => out("fizzbuzz\n");
+            i % 3 == 0  => out("fizz\n");
+            i % 5 == 0  => out("buzz\n");
+            _           => out("${i}\n");
+        }
+    }
+}

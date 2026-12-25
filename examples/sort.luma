@@ -1,0 +1,40 @@
+// Reads a count and that many numbers, and prints them in increasing order.
+
+fn sort([]int a) {
+    when [a.len < 2] => return;
+
+    int pivot = a[a.len / 2];
+    int i = 0, j = a.len - 1;
+    loop [i <= j] {
+        loop [a[i] < pivot] { i++; }
+        loop [a[j] > pivot] { j--; }
+        when [i <= j] => {
+            int temp = a[i];
+            a[i] = a[j];
+            a[j] = temp;
+            i++;
+            j--;
+        }
+    }
+
+    sort(a[.. j + 1]);
+    sort(a[i ..]);
+}
+
+fn main() {
+    out("How many numbers? ");
+    int n;
+    in(n);
+
+    []int numbers = new [n]int;
+    loop [int i = 0 .. n] {
+        in(numbers[i]);
+    }
+
+    sort(numbers);
+    loop [int i = 0 .. n] {
+        out("${numbers[i]}\n");
+    }
+
+    delete numbers;
+}

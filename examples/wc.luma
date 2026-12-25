@@ -1,0 +1,23 @@
+// Counts the lines, words, and bytes of a file.
+
+fn main([][]char args) -> int {
+    when [args.len != 2] => {
+        err("usage: ${args[0]} <file>\n");
+        return 1;
+    }
+
+    int lines = 0, words = 0, bytes = 0;
+    bool in_word = false;
+    char c;
+    loop [in[args[1]](c) == 1] {
+        bytes++;
+        when [c == '\n'] => lines++;
+
+        bool space = c == ' ' || c == '\t' || c == '\r' || c == '\n';
+        when [!space && !in_word] => words++;
+        in_word = !space;
+    }
+
+    out("${lines} ${words} ${bytes} ${args[1]}\n");
+    return 0;
+}

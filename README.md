@@ -716,7 +716,7 @@ Execution starts in `main`, declared in the file passed to the compiler. `main` 
 ```luma
 fn main([][]char args) -> int {
     when [args.len < 2] => {
-        err("usage: ${args[0]} \<file>\n");
+        err("usage: ${args[0]} <file>\n");
         return 1;
     }
     out("reading ${args[1]}\n");

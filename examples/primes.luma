@@ -1,0 +1,25 @@
+fn get_composites(int n) -> []bool {
+    []bool composite = new [n + 1]bool;
+    loop [int i = 2; i * i <= n; i++] {
+        when [composite[i]] => continue;
+        loop [int j = i * i; j <= n; j += i] {
+            composite[j] = true;
+        }
+    }
+
+    return composite;
+}
+
+fn main() {
+    int n;
+    out("Enter n: ");
+
+    in(n);
+
+    []bool composite = get_composites(n);
+    loop [int i = 2 .. n + 1] {
+        when [!composite[i]] => out("${i}\n");
+    }
+
+    delete composite;
+}

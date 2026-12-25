@@ -1,0 +1,106 @@
+// Reads one line of arithmetic, such as 2 * (3 + 4), and prints its value.
+
+enum Expr {
+    Num { int value; },
+    Binary { char op; @Expr left, right; },
+}
+
+char ch;      // the next character of the line, '\n' at its end
+bool failed;  // whether a syntax error was found
+
+fn advance() {
+    when [in(ch) == 0] => ch = '\n';
+}
+
+fn skip_spaces() {
+    loop [ch == ' '] { advance(); }
+}
+
+fn is_digit(char c) -> bool {
+    return c >= '0' && c <= '9';
+}
+
+fn parse_primary() -> @Expr {
+    skip_spaces();
+    when [ch == '('] => {
+        advance();
+        @Expr inner = parse_sum();
+        when {
+            ch == ')' => advance();
+            _         => failed = true;
+        }
+        skip_spaces();
+        return inner;
+    }
+
+    when [!is_digit(ch)] => failed = true;
+    int value = 0;
+    loop [is_digit(ch)] {
+        value = value * 10 + (ch - '0');
+        advance();
+    }
+    skip_spaces();
+    return new Expr.Num { value: value };
+}
+
+fn parse_product() -> @Expr {
+    @Expr left = parse_primary();
+    loop [ch == '*' || ch == '/'] {
+        char op = ch;
+        advance();
+        left = new Expr.Binary { op: op, left: left, right: parse_primary() };
+    }
+    return left;
+}
+
+fn parse_sum() -> @Expr {
+    @Expr left = parse_product();
+    loop [ch == '+' || ch == '-'] {
+        char op = ch;
+        advance();
+        left = new Expr.Binary { op: op, left: left, right: parse_product() };
+    }
+    return left;
+}
+
+fn eval(@Expr e) -> int {
+    when [@e] {
+        Num n    => return n.value;
+        Binary b => {
+            int left = eval(b.left), right = eval(b.right);
+            when [b.op] {
+                '+' => return left + right;
+                '-' => return left - right;
+                '*' => return left * right;
+                _   => return left / right;
+            }
+        }
+    }
+}
+
+fn free(@Expr e) {
+    when [@e] {
+        Num      => { }
+        Binary b => {
+            free(b.left);
+            free(b.right);
+        }
+    }
+    delete e;
+}
+
+fn main() -> int {
+    out("> ");
+    advance();
+    @Expr e = parse_sum();
+
+    when [failed || ch != '\n'] => {
+        err("syntax error\n");
+        free(e);
+        return 1;
+    }
+
+    out("${eval(e)}\n");
+    free(e);
+    return 0;
+}

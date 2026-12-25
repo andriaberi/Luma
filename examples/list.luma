@@ -1,0 +1,49 @@
+// Builds a linked list, reverses it in place, and frees it.
+
+struct Node {
+    int value;
+    @Node next;
+}
+
+fn push(@Node head, int value) -> @Node {
+    return new Node { value: value, next: head };
+}
+
+fn reverse(@Node head) -> @Node {
+    @Node reversed = null;
+    loop [head != null] {
+        @Node next = head.next;
+        head.next = reversed;
+        reversed = head;
+        head = next;
+    }
+    return reversed;
+}
+
+fn print(@Node head) {
+    loop [@Node node = head; node != null; node = node.next] {
+        out("${node.value} ");
+    }
+    out("\n");
+}
+
+fn free(@Node head) {
+    loop [head != null] {
+        @Node next = head.next;
+        delete head;
+        head = next;
+    }
+}
+
+fn main() {
+    @Node list = null;
+    loop [int i = 1 .. 6] {
+        list = push(list, i);
+    }
+    print(list);  // 5 4 3 2 1
+
+    list = reverse(list);
+    print(list);  // 1 2 3 4 5
+
+    free(list);
+}

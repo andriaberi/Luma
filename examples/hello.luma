@@ -1,0 +1,9 @@
+fn main() {
+    out("Enter your name: ");
+
+    []char name;
+    in(name);
+
+    out("Hello, ${name}\n");
+    delete name;
+}
