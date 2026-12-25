@@ -231,6 +231,7 @@ void dump_stmt(const Stmt &stmt, int depth) {
 
 void dump_decl(const Decl &decl) {
     std::visit(Overloaded {
+        [](const VarDecl &var) { dump_var_decl(var, 0); },
         [](const FnDecl &fn) {
             print_line(0, std::format("FnDecl {}{}", fn.name.text, fn.result ? " -> " + type_str(*fn.result) : ""));
             for (const auto &param : fn.params) {
@@ -249,14 +250,15 @@ void dump_decl(const Decl &decl) {
                 for (const auto &field : variant.fields) dump_var_decl(field, 2);
             }
         },
-        [](const std::unique_ptr<Stmt> &stmt) { dump_stmt(*stmt, 0); },
     }, decl.node);
 }
 
 }  // namespace
 
-void dump_ast(const std::vector<Decl> &decls) {
-    for (const auto &decl : decls) dump_decl(decl);
+void dump_ast(const Program &program) {
+    for (const auto &name : program.imports) print_line(0, std::format("Import {}", name.text));
+    for (const auto &decl : program.decls) dump_decl(decl);
+    for (const auto &name : program.exports) print_line(0, std::format("Export {}", name.text));
 }
 
 }  // namespace luma

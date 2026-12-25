@@ -284,8 +284,13 @@ struct EnumDecl {
 };
 
 struct Decl {
-    // shortcut: any statement is allowed at the top level; becomes VarDecl once parse_program takes only declarations.
-    std::variant<FnDecl, StructDecl, EnumDecl, std::unique_ptr<Stmt>> node;
+    std::variant<VarDecl, FnDecl, StructDecl, EnumDecl> node;
+};
+
+struct Program {
+    std::vector<Token> imports {};  // module names
+    std::vector<Decl> decls {};
+    std::vector<Token> exports {};  // empty without an export list
 };
 
 }  // namespace luma

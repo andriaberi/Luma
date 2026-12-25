@@ -772,23 +772,49 @@ private:
         return decl;
     }
 
+    Decl parse_decl() {
+        switch (peek().kind) {
+            case TokenKind::Fn:     return Decl { parse_fn_decl() };
+            case TokenKind::Struct: return Decl { parse_struct_decl() };
+            case TokenKind::Enum:   return Decl { parse_enum_decl() };
+            default:
+                if (!is_decl_start()) error_expected("declaration");
+                return Decl { parse_var_decl() };
+        }
+    }
+
+    Token parse_import() {
+        advance();
+        Token name = expect(TokenKind::Ident, "after 'import'");
+        expect(TokenKind::Semicolon, "after module name");
+        return name;
+    }
+
+    std::vector<Token> parse_export() {
+        std::vector<Token> names;
+        advance();
+        expect(TokenKind::LParen, "after 'export'");
+        do {
+            if (!check(TokenKind::Ident)) error_expected("name to export");
+            names.push_back(advance());
+        } while (match(TokenKind::Comma));
+        expect(TokenKind::RParen, "after exported names");
+        expect(TokenKind::Semicolon, "after 'export' list");
+        return names;
+    }
+
 public:
     // Program
 
-    std::vector<Decl> parse_program() {
-        std::vector<Decl> decls;
-        while (!check(TokenKind::Eof)) {
-            if (check(TokenKind::Fn)) {
-                decls.push_back(Decl { parse_fn_decl() });
-            } else if (check(TokenKind::Struct)) {
-                decls.push_back(Decl { parse_struct_decl() });
-            } else if (check(TokenKind::Enum)) {
-                decls.push_back(Decl { parse_enum_decl() });
-            } else {
-                decls.push_back(Decl { parse_stmt() });
-            }
+    Program parse_program() {
+        Program program;
+        while (check(TokenKind::Import)) program.imports.push_back(parse_import());
+        while (!check(TokenKind::Export) && !check(TokenKind::Eof)) program.decls.push_back(parse_decl());
+        if (check(TokenKind::Export)) {
+            program.exports = parse_export();
+            if (!check(TokenKind::Eof)) error_expected("end of file after 'export' list");
         }
-        return decls;
+        return program;
     }
 
 private:
@@ -801,7 +827,7 @@ private:
 
 }  // namespace
 
-std::vector<Decl> parse(const Source &src) {
+Program parse(const Source &src) {
     return Parser(src).parse_program();
 }
 

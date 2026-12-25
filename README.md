@@ -20,7 +20,7 @@ Luma has no floating-point numbers, casts, overloading, or generics.
 This document describes the whole language. The compiler, written in C++20, does not produce programs yet: it prints tokens with `-d tokens` and the syntax tree with `-d ast`.
 
 - [x] Lexer
-- [ ] Parser
+- [x] Parser
   - [x] Types and expressions, including `when` expressions
   - [x] Variable declarations, blocks, assignments, and `return`
   - [x] `when` statements
@@ -28,7 +28,7 @@ This document describes the whole language. The compiler, written in C++20, does
   - [x] Range and three-part loops
   - [x] `out`, `err`, and `delete`
   - [x] String interpolation
-  - [ ] Functions, structures, enums, and modules
+  - [x] Functions, structures, enums, and modules
 - [ ] Type checker
 - [ ] x86-64 code generation
 

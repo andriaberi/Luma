@@ -1,13 +1,11 @@
 #pragma once
 
-#include <vector>
-
 #include "parser/ast.h"
 #include "source/source.h"
 
 namespace luma {
 
 // Throws CompileError on the first syntax error.
-std::vector<Decl> parse(const Source &src);
+Program parse(const Source &src);
 
 }  // namespace luma
