@@ -210,6 +210,10 @@ void dump_stmt(const Stmt &stmt, int depth) {
             }
             dump_block(s.body, depth + 1);
         },
+        [&](const DeleteStmt &s) {
+            print_line(depth, "Delete");
+            dump_expr(*s.target, depth + 1);
+        },
     }, stmt.node);
 }
 

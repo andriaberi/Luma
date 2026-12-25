@@ -224,8 +224,13 @@ struct LoopStmt {
     Block body {};
 };
 
+struct DeleteStmt {
+    Token tok;
+    std::unique_ptr<Expr> target {};
+};
+
 struct Stmt {
-    std::variant<VarDecl, Block, ExprStmt, AssignStmt, IncDecStmt, ReturnStmt, WhenStmt, JumpStmt, LoopStmt> node;
+    std::variant<VarDecl, Block, ExprStmt, AssignStmt, IncDecStmt, ReturnStmt, WhenStmt, JumpStmt, LoopStmt, DeleteStmt> node;
 };
 
 }  // namespace luma

@@ -581,6 +581,14 @@ private:
         return stmt;
     }
 
+    DeleteStmt parse_delete_stmt() {
+        DeleteStmt stmt { .tok = advance() };
+        stmt.target = parse_expr();
+
+        expect(TokenKind::Semicolon, "after 'delete' statement");
+        return stmt;
+    }
+
     std::unique_ptr<Stmt> parse_stmt() {
         if (is_decl_start()) {
             return make_stmt(parse_var_decl());
@@ -598,6 +606,8 @@ private:
                 return make_stmt(parse_jump_stmt());
             case TokenKind::Loop:
                 return make_stmt(parse_loop_stmt());
+            case TokenKind::Delete:
+                return make_stmt(parse_delete_stmt());
             default: {
                 std::unique_ptr<Stmt> simple_stmt = parse_simple_stmt();
                 expect(TokenKind::Semicolon, "after statement");
