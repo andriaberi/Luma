@@ -28,14 +28,29 @@ This document describes the whole language. The compiler, written in C++20, does
   - [ ] Structures, enums, and exhaustive `when`
   - [ ] Missing returns and unreachable code
   - [ ] Modules
-- [ ] x86-64 code generation
+- [ ] Intermediate representation: three-address code in basic blocks
   - [ ] Functions, arithmetic, `when`, and loops
+  - [ ] Arrays, slices, structures, enums, and pointers
+  - [ ] Runtime checks, `new`, `delete`, input, and output
+  - [ ] Printing it with `-d ir`
+- [ ] x86-64 code generation
+  - [ ] Functions, arithmetic, and control flow
   - [ ] Output, and building an executable
   - [ ] Arrays, slices, structures, enums, and pointers
   - [ ] Runtime errors
   - [ ] `new` and `delete`
   - [ ] Input, files, and command-line arguments
   - [ ] Modules
+- [ ] Analysis
+  - [ ] Dominators
+  - [ ] Liveness
+  - [ ] SSA form
+- [ ] Optimizations, with `-O0` to turn them off
+  - [ ] Constant propagation
+  - [ ] Dead code elimination
+  - [ ] Value numbering
+  - [ ] Loop-invariant code motion
+- [ ] Register allocation
 
 ## Contents
 
