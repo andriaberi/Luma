@@ -1,0 +1,27 @@
+int count;
+struct Point { int x; }
+
+fn f(int a) {
+    int count, Point, f;
+    {
+        int a;
+        {
+            int a;
+        }
+    }
+    {
+        int a;
+    }
+}
+
+fn g(int a) {
+    int b;
+}
+
+fn h(int a) {
+    int b;
+}
+
+// exit: 1
+// expect:
+// luma: compiler not implemented yet

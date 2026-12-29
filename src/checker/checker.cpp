@@ -1,6 +1,7 @@
 #include "checker/checker.h"
 
 #include <format>
+#include <memory>
 #include <string_view>
 #include <unordered_map>
 #include <variant>
@@ -25,10 +26,50 @@ class Checker {
     // Scopes
 
     void declare(const Token &name, SymbolKind kind) {
+        if (scopes_.size() > 1) {
+            auto it = scopes_[0].find(name.text);
+            if (it != scopes_[0].end() && it->second.kind == SymbolKind::Module) {
+                throw CompileError { name.line, name.col,
+                                     std::format("'{}' is an imported module and cannot be shadowed", name.text) };
+            }
+        }
+
         if (!scopes_.back().try_emplace(name.text, Symbol { kind, name }).second) {
             throw CompileError { name.line, name.col,
                                  std::format("'{}' is already declared in this scope", name.text) };
         }
+    }
+
+    // The innermost declaration of the name, or nullptr if there is none.
+    const Symbol *lookup(const Token &name) const {
+        for (auto scope = scopes_.rbegin(); scope != scopes_.rend(); ++scope) {
+            auto it = scope->find(name.text);
+            if (it != scope->end()) return &it->second;
+        }
+        return nullptr;
+    }
+
+    // Statements
+
+    void check_stmts(const std::vector<std::unique_ptr<Stmt>> &stmts) {
+        for (const auto &stmt : stmts) {
+            if (const auto *decl = std::get_if<VarDecl>(&stmt->node)) {
+                for (const Token &name : decl->names) declare(name, SymbolKind::Variable);
+            } else if (const auto *block = std::get_if<Block>(&stmt->node)) {
+                scopes_.emplace_back();
+                check_stmts(block->stmts);
+                scopes_.pop_back();
+            }
+        }
+    }
+
+    // Top level
+
+    void check_fn(const FnDecl &fn) {
+        scopes_.emplace_back();  // shared by the parameters and the body
+        for (const Param &param : fn.params) declare(param.name, SymbolKind::Variable);
+        check_stmts(fn.body.stmts);
+        scopes_.pop_back();
     }
 
 public:
@@ -38,6 +79,7 @@ public:
         scopes_.emplace_back();
         for (const Token &name : program.imports) declare(name, SymbolKind::Module);
 
+        // Every top-level name is declared before any body is checked, so their order doesn't matter.
         for (const Decl &decl : program.decls) {
             std::visit(Overloaded {
                 [this](const VarDecl &d) {
@@ -47,6 +89,10 @@ public:
                 [this](const StructDecl &d) { declare(d.name, SymbolKind::Struct); },
                 [this](const EnumDecl &d) { declare(d.name, SymbolKind::Enum); },
             }, decl.node);
+        }
+
+        for (const Decl &decl : program.decls) {
+            if (const auto *fn = std::get_if<FnDecl>(&decl.node)) check_fn(*fn);
         }
     }
 

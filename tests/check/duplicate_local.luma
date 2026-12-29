@@ -1,0 +1,10 @@
+fn main() {
+    int a;
+    int a;
+}
+
+// exit: 1
+// expect:
+// tests/check/duplicate_local.luma:3:9: error: 'a' is already declared in this scope
+//         int a;
+//             ^

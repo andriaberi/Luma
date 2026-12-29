@@ -1,0 +1,12 @@
+fn main() {
+    {
+        int a;
+        int a;
+    }
+}
+
+// exit: 1
+// expect:
+// tests/check/duplicate_in_nested_block.luma:4:13: error: 'a' is already declared in this scope
+//             int a;
+//                 ^

@@ -1,0 +1,9 @@
+import m;
+
+fn f(int m) {}
+
+// exit: 1
+// expect:
+// tests/check/param_shadows_import.luma:3:10: error: 'm' is an imported module and cannot be shadowed
+//     fn f(int m) {}
+//              ^

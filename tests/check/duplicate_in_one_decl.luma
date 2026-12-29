@@ -1,0 +1,9 @@
+fn main() {
+    int a, b, a;
+}
+
+// exit: 1
+// expect:
+// tests/check/duplicate_in_one_decl.luma:2:15: error: 'a' is already declared in this scope
+//         int a, b, a;
+//                   ^

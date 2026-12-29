@@ -1,0 +1,13 @@
+import m;
+
+fn main() {
+    {
+        int m;
+    }
+}
+
+// exit: 1
+// expect:
+// tests/check/local_shadows_import.luma:5:13: error: 'm' is an imported module and cannot be shadowed
+//             int m;
+//                 ^

@@ -1,0 +1,7 @@
+fn f(int a, int a) {}
+
+// exit: 1
+// expect:
+// tests/check/duplicate_param.luma:1:17: error: 'a' is already declared in this scope
+//     fn f(int a, int a) {}
+//                     ^

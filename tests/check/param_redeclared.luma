@@ -1,0 +1,9 @@
+fn f(int a) {
+    int a;
+}
+
+// exit: 1
+// expect:
+// tests/check/param_redeclared.luma:2:9: error: 'a' is already declared in this scope
+//         int a;
+//             ^
