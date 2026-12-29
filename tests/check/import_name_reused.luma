@@ -1,0 +1,9 @@
+import m;
+
+fn m() {}
+
+// exit: 1
+// expect:
+// tests/check/import_name_reused.luma:3:4: error: 'm' is already declared in this scope
+//     fn m() {}
+//        ^

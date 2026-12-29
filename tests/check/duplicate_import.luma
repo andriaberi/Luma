@@ -1,0 +1,8 @@
+import m;
+import m;
+
+// exit: 1
+// expect:
+// tests/check/duplicate_import.luma:2:8: error: 'm' is already declared in this scope
+//     import m;
+//            ^

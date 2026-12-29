@@ -1,0 +1,8 @@
+fn a() {}
+fn a() {}
+
+// exit: 1
+// expect:
+// tests/check/duplicate_function.luma:2:4: error: 'a' is already declared in this scope
+//     fn a() {}
+//        ^

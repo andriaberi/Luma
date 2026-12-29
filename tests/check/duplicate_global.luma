@@ -1,0 +1,7 @@
+int a, b, a;
+
+// exit: 1
+// expect:
+// tests/check/duplicate_global.luma:1:11: error: 'a' is already declared in this scope
+//     int a, b, a;
+//               ^

@@ -2,6 +2,7 @@
 #include <optional>
 
 #include "args.h"
+#include "checker/checker.h"
 #include "lexer/dump.h"
 #include "parser/dump.h"
 #include "parser/parser.h"
@@ -31,6 +32,8 @@ int main(int argc, char **argv) {
             dump_ast(parse(src));
             return 0;
         }
+
+        check(parse(src));
     } catch (const CompileError &e) {
         std::cout.flush();  // -d output printed so far comes before the error
         report(src, e);

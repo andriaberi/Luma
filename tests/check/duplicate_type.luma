@@ -1,0 +1,8 @@
+struct P { int x; }
+enum P { A }
+
+// exit: 1
+// expect:
+// tests/check/duplicate_type.luma:2:6: error: 'P' is already declared in this scope
+//     enum P { A }
+//          ^
