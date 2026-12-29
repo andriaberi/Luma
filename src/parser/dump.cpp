@@ -6,15 +6,11 @@
 #include <string_view>
 #include <variant>
 
+#include "overloaded.h"
+
 namespace luma {
 
 namespace {
-
-// One lambda per node type, for std::visit.
-template <typename... Fs>
-struct Overloaded : Fs... {
-    using Fs::operator()...;
-};
 
 std::string type_str(const TypeSpec &type) {
     return std::visit(Overloaded {
