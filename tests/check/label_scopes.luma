@@ -1,0 +1,21 @@
+fn f() {
+    int a;
+    loop a {
+        int a;
+        loop b {
+        }
+        loop b {
+        }
+    }
+    loop a {
+    }
+}
+
+fn g() {
+    loop a {
+    }
+}
+
+// exit: 1
+// expect:
+// luma: compiler not implemented yet

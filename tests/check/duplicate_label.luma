@@ -1,0 +1,14 @@
+fn f() {
+    loop a {
+        loop {
+            when [c] => loop a {
+            }
+        }
+    }
+}
+
+// exit: 1
+// expect:
+// tests/check/duplicate_label.luma:4:30: error: an enclosing loop is already labeled 'a'
+//                 when [c] => loop a {
+//                                  ^
