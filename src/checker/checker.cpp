@@ -51,6 +51,20 @@ class Checker {
         return nullptr;
     }
 
+    // Expressions
+
+    void check_expr(const Expr &expr) {
+        std::visit(Overloaded {
+            [this](const Name &e) {
+                if (!lookup(e.tok)) {
+                    throw CompileError { e.tok.line, e.tok.col,
+                                         std::format("'{}' is not declared", e.tok.text) };
+                }
+            },
+            [](const auto &) {},
+        }, expr.node);
+    }
+
     // Statements
 
     void check_block(const Block &block) {
@@ -111,6 +125,7 @@ class Checker {
             [this](const LoopStmt &s) { check_loop(s); },
             [this](const WhenStmt &s) { check_when(s); },
             [this](const JumpStmt &s) { check_jump(s); },
+            [this](const AssignStmt &s) { check_expr(*s.target); check_expr(*s.value); },
             [](const auto &) {},  // the kinds not handled yet
         }, stmt.node);
     }
