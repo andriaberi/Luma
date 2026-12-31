@@ -59,7 +59,19 @@ class Checker {
         scopes_.pop_back();
     }
 
+    bool in_loop_labeled(const Token &name) const {
+        for (const auto &label : loops_) {
+            if (label && label->text == name.text) return true;
+        }
+        return false;
+    }
+
     void check_loop(const LoopStmt &loop) {
+        if (loop.label && in_loop_labeled(*loop.label)) {
+            throw CompileError { loop.label->line, loop.label->col,
+                                 std::format("an enclosing loop is already labeled '{}'", loop.label->text) };
+        }
+
         scopes_.emplace_back();  // for the setup's variables; the body has its own
         loops_.push_back(loop.label);
         check_stmts(loop.setup);
@@ -84,11 +96,7 @@ class Checker {
             throw CompileError { jump.tok.line, jump.tok.col,
                                  std::format("'{}' outside a loop", jump.tok.text) };
         }
-        if (!jump.label) return;
-
-        for (const auto &label : loops_) {
-            if (label && label->text == jump.label->text) return;
-        }
+        if (!jump.label || in_loop_labeled(*jump.label)) return;
 
         throw CompileError { jump.label->line, jump.label->col,
                              std::format("no enclosing loop is labeled '{}'", jump.label->text) };
