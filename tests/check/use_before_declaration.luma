@@ -1,0 +1,10 @@
+fn f() {
+    x = 5;
+    int x;
+}
+
+// exit: 1
+// expect:
+// tests/check/use_before_declaration.luma:2:5: error: 'x' is not declared
+//         x = 5;
+//         ^

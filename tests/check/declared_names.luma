@@ -1,0 +1,20 @@
+fn f(int a) {
+    int x;
+    x = a;
+    count = x;
+    {
+        x = count;
+    }
+    loop [int i = 0 .. 5] {
+        x = i;
+    }
+    when [e] {
+        Num n => x = n;
+    }
+}
+
+int count;
+
+// exit: 1
+// expect:
+// luma: compiler not implemented yet

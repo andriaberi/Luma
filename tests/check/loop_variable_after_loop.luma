@@ -1,0 +1,12 @@
+fn f() {
+    int k;
+    loop [int i = 0 .. 5] {
+    }
+    k = i;
+}
+
+// exit: 1
+// expect:
+// tests/check/loop_variable_after_loop.luma:5:9: error: 'i' is not declared
+//         k = i;
+//             ^

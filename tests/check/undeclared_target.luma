@@ -1,0 +1,9 @@
+fn f() {
+    x = 5;
+}
+
+// exit: 1
+// expect:
+// tests/check/undeclared_target.luma:2:5: error: 'x' is not declared
+//         x = 5;
+//         ^

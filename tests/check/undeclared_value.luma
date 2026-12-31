@@ -1,0 +1,10 @@
+fn f() {
+    int x;
+    x = y;
+}
+
+// exit: 1
+// expect:
+// tests/check/undeclared_value.luma:3:9: error: 'y' is not declared
+//         x = y;
+//             ^

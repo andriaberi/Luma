@@ -1,0 +1,13 @@
+fn f() {
+    int k;
+    when [e] {
+        Num n => { }
+        _     => k = n;
+    }
+}
+
+// exit: 1
+// expect:
+// tests/check/binding_in_other_arm.luma:5:22: error: 'n' is not declared
+//             _     => k = n;
+//                          ^
