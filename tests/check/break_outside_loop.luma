@@ -1,0 +1,9 @@
+fn f() {
+    when [a] => break;
+}
+
+// exit: 1
+// expect:
+// tests/check/break_outside_loop.luma:2:17: error: 'break' outside a loop
+//         when [a] => break;
+//                     ^

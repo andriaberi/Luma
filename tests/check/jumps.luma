@@ -1,0 +1,25 @@
+fn f() {
+    loop {
+        loop {
+        }
+        break;
+    }
+    loop [int i = 0 .. 5] {
+        when [a] => continue;
+    }
+    loop rows {
+        loop {
+            when {
+                a => break rows;
+                _ => continue rows;
+            }
+        }
+    }
+    loop rows {
+        break rows;
+    }
+}
+
+// exit: 1
+// expect:
+// luma: compiler not implemented yet

@@ -1,0 +1,13 @@
+fn f() {
+    loop rows {
+    }
+    loop cols {
+        continue rows;
+    }
+}
+
+// exit: 1
+// expect:
+// tests/check/label_of_finished_loop.luma:5:18: error: no enclosing loop is labeled 'rows'
+//             continue rows;
+//                      ^

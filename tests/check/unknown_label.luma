@@ -1,0 +1,11 @@
+fn f() {
+    loop {
+        break rows;
+    }
+}
+
+// exit: 1
+// expect:
+// tests/check/unknown_label.luma:3:15: error: no enclosing loop is labeled 'rows'
+//             break rows;
+//                   ^

@@ -2,6 +2,7 @@
 
 #include <format>
 #include <memory>
+#include <optional>
 #include <string_view>
 #include <unordered_map>
 #include <variant>
@@ -59,10 +60,12 @@ class Checker {
     }
 
     void check_loop(const LoopStmt &loop) {
-        scopes_.emplace_back();
+        scopes_.emplace_back();  // for the setup's variables; the body has its own
+        loops_.push_back(loop.label);
         check_stmts(loop.setup);
         check_block(loop.body);
         scopes_.pop_back();
+        loops_.pop_back();
     }
 
     void check_when_arm(const WhenArm &arm) {
@@ -76,6 +79,21 @@ class Checker {
         for (const WhenArm &arm : when.arms) check_when_arm(arm);
     }
 
+    void check_jump(const JumpStmt &jump) {
+        if (loops_.empty()) {
+            throw CompileError { jump.tok.line, jump.tok.col,
+                                 std::format("'{}' outside a loop", jump.tok.text) };
+        }
+        if (!jump.label) return;
+
+        for (const auto &label : loops_) {
+            if (label && label->text == jump.label->text) return;
+        }
+
+        throw CompileError { jump.label->line, jump.label->col,
+                             std::format("no enclosing loop is labeled '{}'", jump.label->text) };
+    }
+
     void check_stmt(const Stmt &stmt) {
         std::visit(Overloaded {
             [this](const VarDecl &s) {
@@ -84,6 +102,7 @@ class Checker {
             [this](const Block &s) { check_block(s); },
             [this](const LoopStmt &s) { check_loop(s); },
             [this](const WhenStmt &s) { check_when(s); },
+            [this](const JumpStmt &s) { check_jump(s); },
             [](const auto &) {},  // the kinds not handled yet
         }, stmt.node);
     }
@@ -127,6 +146,7 @@ public:
 
 private:
     std::vector<std::unordered_map<std::string_view, Symbol>> scopes_;  // [0] is the module's
+    std::vector<std::optional<Token>> loops_;  // labels of the enclosing loops, innermost last
 };
 
 }  // namespace
