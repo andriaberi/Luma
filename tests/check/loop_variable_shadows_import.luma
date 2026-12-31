@@ -1,0 +1,12 @@
+import m;
+
+fn f() {
+    loop [int m = 0 .. 5] {
+    }
+}
+
+// exit: 1
+// expect:
+// tests/check/loop_variable_shadows_import.luma:4:15: error: 'm' is an imported module and cannot be shadowed
+//         loop [int m = 0 .. 5] {
+//                   ^

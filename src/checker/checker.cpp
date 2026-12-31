@@ -51,16 +51,32 @@ class Checker {
 
     // Statements
 
+    void check_block(const Block &block) {
+        scopes_.emplace_back();
+        check_stmts(block.stmts);
+        scopes_.pop_back();
+    }
+
+    void check_loop(const LoopStmt &loop) {
+        scopes_.emplace_back();
+        check_stmts(loop.setup);
+        check_block(loop.body);
+        scopes_.pop_back();
+    }
+
+    void check_stmt(const Stmt &stmt) {
+        std::visit(Overloaded {
+            [this](const VarDecl &s) {
+                for (const Token &name : s.names) declare(name, SymbolKind::Variable);
+            },
+            [this](const Block &s) { check_block(s); },
+            [this](const LoopStmt &s) { check_loop(s); },
+            [](const auto &) {},  // the kinds not handled yet
+        }, stmt.node);
+    }
+
     void check_stmts(const std::vector<std::unique_ptr<Stmt>> &stmts) {
-        for (const auto &stmt : stmts) {
-            if (const auto *decl = std::get_if<VarDecl>(&stmt->node)) {
-                for (const Token &name : decl->names) declare(name, SymbolKind::Variable);
-            } else if (const auto *block = std::get_if<Block>(&stmt->node)) {
-                scopes_.emplace_back();
-                check_stmts(block->stmts);
-                scopes_.pop_back();
-            }
-        }
+        for (const auto &stmt : stmts) check_stmt(*stmt);
     }
 
     // Top level

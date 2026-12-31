@@ -1,0 +1,20 @@
+fn f() {
+    int x;
+    loop {
+        int x;
+    }
+    loop [int x = 0 .. 5] {
+        int x;
+    }
+    loop [int i = 0, j = 9; i < j; i++, j--] {
+        int k;
+    }
+    loop [int i = 0 .. 5] {
+        int k;
+    }
+    int i, j, k;
+}
+
+// exit: 1
+// expect:
+// luma: compiler not implemented yet

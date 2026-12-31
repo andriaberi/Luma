@@ -1,0 +1,10 @@
+fn f() {
+    loop [int i = 0, i = 1; i < 5; i++] {
+    }
+}
+
+// exit: 1
+// expect:
+// tests/check/duplicate_in_loop_setup.luma:2:22: error: 'i' is already declared in this scope
+//         loop [int i = 0, i = 1; i < 5; i++] {
+//                          ^
