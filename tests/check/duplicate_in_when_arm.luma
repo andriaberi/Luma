@@ -1,0 +1,12 @@
+fn f() {
+    when [e] {
+        Num n => { int x; }
+        _     => { int x; int x; }
+    }
+}
+
+// exit: 1
+// expect:
+// tests/check/duplicate_in_when_arm.luma:4:31: error: 'x' is already declared in this scope
+//             _     => { int x; int x; }
+//                                   ^

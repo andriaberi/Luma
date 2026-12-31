@@ -9,6 +9,7 @@
 
 #include "lexer/token.h"
 #include "overloaded.h"
+#include "parser/ast.h"
 #include "source/diag.h"
 
 namespace luma {
@@ -64,6 +65,17 @@ class Checker {
         scopes_.pop_back();
     }
 
+    void check_when_arm(const WhenArm &arm) {
+        scopes_.emplace_back();
+        if (arm.binding) declare(*arm.binding, SymbolKind::Variable);
+        check_stmt(*arm.body);
+        scopes_.pop_back();
+    }
+
+    void check_when(const WhenStmt &when) {
+        for (const WhenArm &arm : when.arms) check_when_arm(arm);
+    }
+
     void check_stmt(const Stmt &stmt) {
         std::visit(Overloaded {
             [this](const VarDecl &s) {
@@ -71,6 +83,7 @@ class Checker {
             },
             [this](const Block &s) { check_block(s); },
             [this](const LoopStmt &s) { check_loop(s); },
+            [this](const WhenStmt &s) { check_when(s); },
             [](const auto &) {},  // the kinds not handled yet
         }, stmt.node);
     }

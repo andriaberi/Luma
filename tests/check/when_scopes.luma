@@ -1,0 +1,19 @@
+fn f() {
+    int x;
+    when [e] {
+        Num x => { int x; }
+        Add n => { int y; }
+        Neg n => { int y; }
+        _     => { int n; }
+    }
+    when {
+        a => { int x; }
+        _ => { int x; }
+    }
+    when [a] => { int x; }
+    int n, y;
+}
+
+// exit: 1
+// expect:
+// luma: compiler not implemented yet

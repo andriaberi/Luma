@@ -1,0 +1,13 @@
+import m;
+
+fn f() {
+    when [e] {
+        Num m => { }
+    }
+}
+
+// exit: 1
+// expect:
+// tests/check/when_binding_shadows_import.luma:5:13: error: 'm' is an imported module and cannot be shadowed
+//             Num m => { }
+//                 ^

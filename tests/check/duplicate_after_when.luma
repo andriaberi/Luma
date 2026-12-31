@@ -1,0 +1,11 @@
+fn f() {
+    int x;
+    when [a] => { }
+    int x;
+}
+
+// exit: 1
+// expect:
+// tests/check/duplicate_after_when.luma:4:9: error: 'x' is already declared in this scope
+//         int x;
+//             ^
